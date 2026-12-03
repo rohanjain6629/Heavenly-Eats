@@ -2,6 +2,34 @@
 
 Choices not covered by CLAUDE.md, or changes to it. Newest first.
 
+## 2026-12-02 · M2 ingest
+
+First live run (Berkeley, Overpass + Overture release 2026-11-18.0): 770 places stored, **699 active food
+places** (restaurant 365, cafe 172, fast_food 131, bakery 31), 4 closed. Website coverage **494/699 (71%) →
+577/699 (83%)** after the Overture gap-fill (92 of 230 gaps matched). A re-run produced no duplicates.
+
+- **`pnpm run pipeline`, not `pnpm pipeline`.** pnpm 12 ships a built-in `pipeline` command that shadows the script.
+- **New column `restaurants.website_menu`.** §4.1 says to read `website:menu` as a menu candidate, but §3 had
+  nowhere to store it. Migration `0001`.
+- **`site_key` rules.** Registrable domain (via `tldts`) for ordinary sites, so chain locations share a crawl.
+  Social/aggregator links keep host + full path (`yelp.com/biz/<name>`), and multi-tenant platforms (Square,
+  SinglePlatform, Toast, Wix…) keep host + first path segment, so unrelated businesses never share a key.
+- **Name matching** (Overture gap-fill, OSM remaps): normalized = diacritics folded, `&` → and, punctuation dropped,
+  generic words dropped (the, restaurant, cafe, llc, inc, co). Similarity = Sørensen–Dice on character bigrams.
+- **Remaps** keep the existing row and update its OSM key in place, so every foreign key still points at it, and
+  log the change in `osm_remaps`.
+- **Overture** coordinates come from `bbox.xmin/ymin` (points), which avoids loading DuckDB's spatial extension.
+  The newest release is found by listing the public S3 bucket; `OVERTURE_RELEASE` overrides it. Places marked
+  `permanently_closed` are ignored.
+- **Website precedence:** an OSM website always wins; an Overture-filled website is kept until OSM has one.
+
+**Open questions for Rohan (real data vs. common sense):**
+- Overture fills some gaps with directory or wrong sites: citysearch.com, groupon.com (×2), hub.biz (×2),
+  akiphilly.com for a Berkeley restaurant. Add citysearch/groupon/hub.biz to the skip list?
+  (The M3 website sanity check should catch the wrong ones, but not akiphilly, which contains "Aki".)
+- `berkeley.edu` is the site key for 7 places (likely campus cafés). Treating them as one brand would share
+  docs across unrelated eateries. Treat `.edu` as multi-tenant?
+
 ## 2026-12-02 · M1 interfaces, taxonomy, text utils
 
 - **Taxonomy contents are drafts** (`TAXONOMY_REVIEWED = false`): `CATEGORY_PATHWAYS`, `METHOD_PATHWAYS`,

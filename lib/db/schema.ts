@@ -31,6 +31,7 @@ export const restaurants = sqliteTable(
     amenity: text("amenity"),
     website: text("website"),
     websiteSource: text("website_source"), // osm | overture
+    websiteMenu: text("website_menu"), // OSM website:menu, a menu-page candidate for the crawler
     siteKey: text("site_key"),
     brandWikidata: text("brand_wikidata"),
     phone: text("phone"),

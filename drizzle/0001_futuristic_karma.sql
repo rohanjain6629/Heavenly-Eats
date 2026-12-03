@@ -1,0 +1,1 @@
+ALTER TABLE `restaurants` ADD `website_menu` text;

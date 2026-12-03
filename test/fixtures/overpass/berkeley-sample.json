@@ -1,0 +1,77 @@
+{
+  "version": 0.6,
+  "generator": "hand-made fixture shaped like an Overpass `out center tags` response",
+  "elements": [
+    {
+      "type": "node",
+      "id": 1001,
+      "lat": 37.8796,
+      "lon": -122.2691,
+      "tags": {
+        "amenity": "restaurant",
+        "name": "Chez Example",
+        "cuisine": "french",
+        "addr:housenumber": "1517",
+        "addr:street": "Shattuck Avenue",
+        "addr:city": "Berkeley",
+        "website": "https://www.chezexample.com/",
+        "website:menu": "https://www.chezexample.com/menu",
+        "opening_hours": "Mo-Sa 17:00-22:00",
+        "phone": "+1 510 555 0100"
+      }
+    },
+    {
+      "type": "way",
+      "id": 2002,
+      "center": { "lat": 37.8702, "lon": -122.2595 },
+      "tags": {
+        "amenity": "cafe",
+        "name": "Gluten Free Cafe",
+        "diet:gluten_free": "only",
+        "contact:website": "gfcafe.example"
+      }
+    },
+    {
+      "type": "node",
+      "id": 1003,
+      "lat": 37.8681,
+      "lon": -122.2588,
+      "tags": { "shop": "bakery", "name": "Morning Bakery", "url": "http://morningbakery.example/home" }
+    },
+    {
+      "type": "node",
+      "id": 1004,
+      "lat": 37.8655,
+      "lon": -122.2671,
+      "tags": {
+        "amenity": "fast_food",
+        "name": "Chipotle",
+        "brand:wikidata": "Q465751",
+        "website": "https://locations.chipotle.com/ca/berkeley/2311-telegraph-ave"
+      }
+    },
+    {
+      "type": "node",
+      "id": 1005,
+      "lat": 37.8711,
+      "lon": -122.2682,
+      "tags": { "amenity": "pub", "name": "The Corner Pub", "website": "https://www.instagram.com/cornerpub/" }
+    },
+    {
+      "type": "node",
+      "id": 1006,
+      "lat": 37.8601,
+      "lon": -122.2531,
+      "tags": { "amenity": "restaurant", "name": "Old Diner", "disused:amenity": "restaurant" }
+    },
+    {
+      "type": "node",
+      "id": 1007,
+      "lat": 37.8611,
+      "lon": -122.2541,
+      "tags": { "amenity": "restaurant", "name": "No Website Thai", "cuisine": "thai" }
+    },
+    { "type": "node", "id": 1008, "lat": 37.86, "lon": -122.25, "tags": { "amenity": "restaurant" } },
+    { "type": "way", "id": 2009, "tags": { "amenity": "restaurant", "name": "No coordinates" } }
+  ]
+}

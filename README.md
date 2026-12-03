@@ -21,6 +21,8 @@ pnpm dev               # http://localhost:3000
 | `pnpm test` | Vitest (offline; no network or API calls) |
 | `pnpm db:generate` | Write a new SQL migration from `lib/db/schema.ts` |
 | `pnpm db:migrate` | Apply migrations to `DATABASE_URL` |
+| `pnpm run pipeline --region berkeley-ca` | Run the data pipeline (`run` is required: pnpm 12 has a built-in `pipeline`). Add `--refresh` to ignore today's cache |
+| `pnpm run pipeline:osm` / `pipeline:overture` | Run one step |
 | `pnpm lint` | ESLint |
 
 ## Licenses
