@@ -7,6 +7,7 @@ restaurant summary where every claim links to verified evidence. Prototype; see 
 
 ```bash
 pnpm install
+pnpm exec playwright install chromium   # only needed for crawling JS-heavy sites
 cp .env.example .env.local
 pnpm db:migrate        # creates data/app.db
 pnpm test
@@ -22,7 +23,7 @@ pnpm dev               # http://localhost:3000
 | `pnpm db:generate` | Write a new SQL migration from `lib/db/schema.ts` |
 | `pnpm db:migrate` | Apply migrations to `DATABASE_URL` |
 | `pnpm run pipeline --region berkeley-ca` | Run the data pipeline (`run` is required: pnpm 12 has a built-in `pipeline`). Add `--refresh` to ignore today's cache |
-| `pnpm run pipeline:osm` / `pipeline:overture` | Run one step |
+| `pnpm run pipeline:osm` / `pipeline:overture` / `pipeline:crawl` | Run one step. Crawl takes `--max N` (default `MAX_RESTAURANTS`) |
 | `pnpm lint` | ESLint |
 
 ## Licenses

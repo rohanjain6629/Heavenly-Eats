@@ -1,0 +1,11 @@
+# Example robots.txt
+User-agent: *
+Disallow: /private/
+Disallow: /admin
+
+User-agent: BadBot
+Disallow: /
+
+User-agent: OpenGFScoreBot
+Disallow: /drafts/
+Allow: /drafts/menu$

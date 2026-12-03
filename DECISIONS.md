@@ -2,6 +2,43 @@
 
 Choices not covered by CLAUDE.md, or changes to it. Newest first.
 
+## 2026-12-02 · M3 crawl
+
+Live runs (Berkeley, `--max 60`, 50 sites, ~4 min). Second run: 65 responses were 304 Not Modified.
+Histogram by restaurant (sites shared by chains count once per location): rendered_ok 23 · ok 22 ·
+social_or_aggregator 8 · no_menu_found 6 · http_error 6 · blocked 4 · image_menu 3 · website_mismatch 1 ·
+no_website 123. Of 83 menu/allergen docs, 14 mention gluten or GF at all, in line with §0.
+
+- **Website sanity check, tuned on the first live run** (3 of 4 flags were wrong): accents are folded on both
+  sides ("Grégoire"), a name word ≥5 letters also matches a page word one edit away ("Quargo" in OSM vs "Qargo"
+  on the café's site), and pages under 300 chars are never judged. The remaining flag, camilleberkeley.com, is
+  correct: the domain expired and shows a Namecheap parking page.
+
+- **Only food venues are crawled** (restaurant, fast_food, cafe, bakery), the same set the list shows by default.
+  Bars, pubs and ice-cream shops stay in the DB uncrawled. Places without a website get a `no_website` row and
+  don't count toward `MAX_RESTAURANTS`.
+- **Node's built-in `fetch`** (undici under the hood) with `redirect: "manual"`, so robots.txt is re-checked on
+  every hop, not just cross-host ones. No separate `undici` dependency.
+- **Short pages without Playwright.** §4.2 sends pages under 300 chars to Playwright. When Playwright is off, the
+  crawler still uses the static text and links (small homepages and catering pages are common) and reports
+  `js_required` only if that yields nothing. With Playwright on, the spec rule applies as written.
+- **The website sanity check runs after rendering**, not before: an unrendered JS shell has no text, so it
+  would always look like a mismatch. City names (the region's) don't count as distinctive name words.
+- **JS platform fingerprints are matched as hostnames** (`olo.com`, `toasttab.com`…) in the URL and page source.
+  The spec's bare `olo` would match "color" and "solo".
+- **A homepage with ≥5 prices counts as a menu** (`doc_role = menu`). Single-page sites and ordering platforms
+  put the whole menu on the homepage. Other homepages are stored as `about`.
+- **Vision docs are stored with empty text** and `text_sha256` = hash of the raw bytes until M4 transcribes
+  them. The bytes stay in `data/cache/http/`, saved under both the requested and the final URL.
+- **pdf-parse gets a fresh `Uint8Array`.** pdf.js 1.10 ignores a Buffer's `byteOffset`, and small Node Buffers
+  share a memory pool, so passing a Buffer parsed the wrong bytes ("bad XRef entry").
+- **Failed crawls keep the last good docs** (blocked, TLS, robots, HTTP errors). A `website_mismatch` marks the
+  site's docs not current, since none of it is about this place.
+- **Writes are serialized.** Sites crawl four at a time, but libSQL with one connection rejects a second open
+  transaction instead of queuing it, so saves run one after another.
+- **Playwright sub-requests** (scripts, XHR) aren't checked against robots.txt; only the page URL is. Images,
+  fonts and media are blocked during rendering.
+
 ## 2026-12-02 · M2 ingest
 
 First live run (Berkeley, Overpass + Overture release 2026-11-18.0): 770 places stored, **699 active food

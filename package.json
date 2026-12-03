@@ -12,13 +12,17 @@
     "db:migrate": "tsx lib/db/migrate.ts",
     "pipeline": "tsx pipeline/run-all.ts",
     "pipeline:osm": "tsx pipeline/01-ingest-osm.ts",
-    "pipeline:overture": "tsx pipeline/01b-fill-overture.ts"
+    "pipeline:overture": "tsx pipeline/01b-fill-overture.ts",
+    "pipeline:crawl": "tsx pipeline/02-crawl.ts"
   },
   "dependencies": {
     "@duckdb/node-api": "2.0.1-r.1",
     "@libsql/client": "^0.18.0",
+    "cheerio": "^1.2.0",
     "drizzle-orm": "^0.45.4",
     "next": "16.4.6",
+    "pdf-parse": "1.1.1",
+    "playwright": "^1.65.2",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "tldts": "^7.6.4",
@@ -27,6 +31,7 @@
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
+    "@types/pdf-parse": "^1.1.5",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "dotenv": "^18.0.10",
