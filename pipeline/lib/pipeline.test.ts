@@ -128,6 +128,9 @@ describe("names + sites", () => {
     expect(isSocialOrAggregator("https://instagram.com/x")).toBe(true);
     expect(isSocialOrAggregator("https://www.yelp.com/biz/x")).toBe(true);
     expect(isSocialOrAggregator("https://www.google.com/maps/place/x")).toBe(true);
+    expect(isSocialOrAggregator("http://www.citysearch.com/profile/1029589/berkeley_ca/caffe_strada.html")).toBe(true);
+    expect(isSocialOrAggregator("https://www.groupon.com/biz/berkeley/x")).toBe(true);
+    expect(isSocialOrAggregator("https://some-cafe.hub.biz/")).toBe(true);
     expect(isSocialOrAggregator("https://www.chezexample.com/")).toBe(false);
   });
 });

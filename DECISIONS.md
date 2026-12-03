@@ -24,9 +24,10 @@ places** (restaurant 365, cafe 172, fast_food 131, bakery 31), 4 closed. Website
 - **Website precedence:** an OSM website always wins; an Overture-filled website is kept until OSM has one.
 
 **Open questions for Rohan (real data vs. common sense):**
-- Overture fills some gaps with directory or wrong sites: citysearch.com, groupon.com (×2), hub.biz (×2),
-  akiphilly.com for a Berkeley restaurant. Add citysearch/groupon/hub.biz to the skip list?
-  (The M3 website sanity check should catch the wrong ones, but not akiphilly, which contains "Aki".)
+- ~~Add citysearch/groupon/hub.biz to the skip list?~~ **Done (Rohan, 2026-12-02):** they're directories with
+  nothing to extract, so they're now treated like Yelp (`social_or_aggregator`, never fetched).
+- akiphilly.com is listed by Overture for Aki's Japanese Restaurant in Berkeley. The M3 website sanity check
+  won't catch it (the page contains "Aki"). Still open: per-restaurant override, or leave it?
 - `berkeley.edu` is the site key for 7 places (likely campus cafés). Treating them as one brand would share
   docs across unrelated eateries. Treat `.edu` as multi-tenant?
 
