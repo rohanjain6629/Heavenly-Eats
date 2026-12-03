@@ -120,6 +120,12 @@ describe("names + sites", () => {
       siteKey("http://www.yelp.com/biz/the-hot-shop-albany"),
     );
     expect(siteKey("https://example.co.uk/menu")).toBe("example.co.uk");
+    expect(siteKey("https://dining.berkeley.edu/campus-restaurants/browns/")).toBe(
+      "dining.berkeley.edu/campus-restaurants/browns",
+    );
+    expect(siteKey("https://dining.berkeley.edu/campus-restaurants/local-x-design/")).not.toBe(
+      siteKey("https://dining.berkeley.edu/campus-restaurants/browns/"),
+    );
   });
 
   it("normalizes websites and spots social/aggregator links", () => {

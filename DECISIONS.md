@@ -28,8 +28,10 @@ places** (restaurant 365, cafe 172, fast_food 131, bakery 31), 4 closed. Website
   nothing to extract, so they're now treated like Yelp (`social_or_aggregator`, never fetched).
 - akiphilly.com is listed by Overture for Aki's Japanese Restaurant in Berkeley. The M3 website sanity check
   won't catch it (the page contains "Aki"). Still open: per-restaurant override, or leave it?
-- `berkeley.edu` is the site key for 7 places (likely campus cafés). Treating them as one brand would share
-  docs across unrelated eateries. Treat `.edu` as multi-tenant?
+- ~~Treat `.edu` as multi-tenant?~~ **Done (Rohan, 2026-12-02):** campus eateries are not a chain. `.edu` sites
+  are keyed by host + full path (like aggregator links), since several share one folder
+  (`dining.berkeley.edu/campus-restaurants/...`). Rohan notes dining.berkeley.edu shows what each dining hall
+  serves, with ingredients per item behind a click. M3 should treat those as menu pages (likely JS-rendered).
 
 ## 2026-12-02 · M1 interfaces, taxonomy, text utils
 

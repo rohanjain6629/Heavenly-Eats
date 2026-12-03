@@ -41,7 +41,9 @@ export function siteKey(url: string): string | null {
     return null;
   }
   const host = u.hostname.toLowerCase().replace(/^www\./, "");
-  if (isSocialOrAggregator(url)) {
+  // University sites host many separate eateries (dining.berkeley.edu/campus-restaurants/browns/),
+  // each with its own menu pages, so the page path identifies the place.
+  if (isSocialOrAggregator(url) || host.endsWith(".edu")) {
     const path = u.pathname.toLowerCase().replace(/\/+$/, "");
     return `${host}${path}`;
   }
