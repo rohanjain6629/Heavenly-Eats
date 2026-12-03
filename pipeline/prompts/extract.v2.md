@@ -19,7 +19,7 @@ Record your findings by calling the record_gf_facts tool exactly once.
 - separate_pasta_water, separate_toaster_or_oven, separate_prep_area: "yes" or "no" only when the documents say so directly.
 - cross_contact: "explicit_protocol" = concrete practices (separate prep, separate utensils, glove changes, dedicated equipment); "acknowledged" = general awareness of cross-contact without practices; "disclaimer_only" = only a boilerplate line such as "we cannot guarantee any item is free of allergens".
 - certification: a named GF certification (GFFS, GIG / GFCO, Great Kitchens, Coeliac UK) or "other"; "none_found" only if the documents discuss certification and say there is none; otherwise "unknown".
-- flour_heavy_kitchen: "yes" when the documents show dough, bread, pasta or pastry made in house; "no" only if they say so.
+- flour_heavy_kitchen: "yes" only when a document explicitly says the restaurant makes dough, bread, pasta or pastry itself, on site (for example "bread baked in house", "we make our own pasta every morning", "dough made fresh daily in our kitchen"). Serving bread, sandwiches, pizza or pastries is not enough, and neither are words like "homemade", "fresh" or "freshly baked" unless the text says the baking or dough-making happens at the restaurant. "no" only if the documents say so (for example "our bread comes from a local bakery"). Otherwise "unknown".
 - menu_complete: true if the documents appear to contain the full food menu.
 - short_summary: one or two plain sentences that only restate facts you recorded above. Empty string if there is nothing to say.
 

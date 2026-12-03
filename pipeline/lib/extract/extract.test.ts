@@ -73,6 +73,16 @@ describe("tool output schema", () => {
     expect(LlmOutput.parse(raw).facts.dedicated_fryer.value).toBe("yes");
   });
 
+  it("recovers dishes that were serialized into the facts string (seen live)", () => {
+    const raw = fixtureOutput();
+    const tail = `, "dishes": ${JSON.stringify(raw.dishes)}, "transcriptions": []`;
+    for (const facts of [JSON.stringify(raw.facts) + tail, JSON.stringify(raw.facts) + tail + "}"]) {
+      const out = LlmOutput.parse({ facts, transcriptions: [] });
+      expect(out.dishes).toHaveLength(raw.dishes.length);
+      expect(out.facts.dedicated_fryer.value).toBe("yes");
+    }
+  });
+
   it("rejects a missing field", () => {
     const raw = fixtureOutput();
     delete raw.facts.cross_contact;

@@ -6,7 +6,7 @@ import type { FactKey } from "@/lib/scoring/types";
 import { COOKING_METHODS, DISH_CATEGORIES } from "@/lib/taxonomy";
 
 export const TOOL_NAME = "record_gf_facts";
-export const PROMPT_VERSION = "extract.v1";
+export const PROMPT_VERSION = "extract.v2";
 
 // gf_options is computed in code from the dishes, so the model never reports it.
 export const LLM_FACT_VALUES = {
@@ -94,7 +94,24 @@ const jsonish = <T extends z.ZodType>(schema: T) =>
     }
   }, schema);
 
-export const LlmOutput = z.object({
+// Seen live with Haiku 5.5: the rest of the tool input is serialized into the `facts` string, as
+// '{…facts…}, "dishes": […], "transcriptions": []' (sometimes with a trailing "}"). Wrapping it back
+// as '{"facts": …}' recovers every field without paying for a retry.
+export function salvageFactsString(v: unknown): unknown {
+  if (!v || typeof v !== "object" || typeof (v as { facts?: unknown }).facts !== "string") return v;
+  const s = (v as { facts: string }).facts;
+  for (const wrapped of [`{"facts": ${s}}`, `{"facts": ${s}`]) {
+    try {
+      const parsed = JSON.parse(wrapped);
+      if (parsed && typeof parsed.facts === "object") return { ...v, ...parsed };
+    } catch {
+      // try the next shape; plain JSON strings are decoded by jsonish below
+    }
+  }
+  return v;
+}
+
+const LlmOutputShape = z.object({
   facts: jsonish(z.object({
     ...(Object.fromEntries(LLM_FACT_KEYS.map((k) => [k, llmFact(LLM_FACT_VALUES[k])])) as Record<
       LlmFactKey,
@@ -117,7 +134,8 @@ export const LlmOutput = z.object({
   )),
   transcriptions: jsonish(z.array(z.object({ doc_id: z.string(), text: z.string() }))),
 });
-export type LlmOutput = z.infer<typeof LlmOutput>;
+export const LlmOutput = z.preprocess(salvageFactsString, LlmOutputShape);
+export type LlmOutput = z.infer<typeof LlmOutputShape>;
 export type LlmFact = LlmOutput["facts"][LlmFactKey];
 export type LlmDish = LlmOutput["dishes"][number];
 

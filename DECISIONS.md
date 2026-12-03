@@ -41,10 +41,20 @@ billed. A dry run over all 54 crawled restaurants estimates ~$0.57 (output token
 - **`spotcheck.md` is gitignored** (it holds quoted restaurant text). Chain locations with the same extraction are
   shown once.
 
-**Open question for Rohan (real data vs. common sense):** `flour_heavy_kitchen = yes` came back for 4 of 5
-spot-checked places on weak evidence: a bánh mì on the menu, "Homemade Curry Croquettes", "Freshly baked daily" at
-Sweetgreen, and Zachary's cornmeal-dusted crust. The prompt says "dough, bread, pasta or pastry made in house", but
-the model reads any bread item as in-house baking. Not changed yet; the spot check will show how often it's wrong.
+**`flour_heavy_kitchen` tightened (Rohan, 2026-12-03) → prompt `extract.v2`.** v1 returned `yes` for 4 of 5
+spot-checked places on weak evidence (a bánh mì on the menu, "Homemade Curry Croquettes", "Freshly baked daily" at
+Sweetgreen). Now `yes` needs an explicit statement that dough, bread, pasta or pastry is made on site; serving bread
+or words like "homemade"/"fresh" aren't enough. Re-run: 1 `yes` in 17 restaurants (Sconehenge, "The wholesale bakery
+bakes fresh daily"). CLAUDE.md still names `extract.v1.md`; the file was renamed to `extract.v2.md` per §5.1's "bump
+prompt_version".
+
+**Scoring input from Rohan, for §6.3 (2026-12-03, not implemented while §6 is on hold):** an explicit in-house
+bread/dough statement (`flour_heavy_kitchen = yes`) should **lower the score slightly** for airborne-flour
+cross-contact risk. Today it already marks the `airborne_flour` pathway as confirmed (structure only, no points).
+
+**Malformed output, salvaged in code.** Haiku 5.5 sometimes serializes the rest of the tool input into the `facts`
+string (`'{…}, "dishes": […], "transcriptions": []'`). `salvageFactsString` re-wraps it as `{"facts": …}`; both saved
+failures recovered fully. 2 of 9 calls hit this on the v2 re-run before the fix.
 
 ## 2026-12-02 · M3 crawl
 
