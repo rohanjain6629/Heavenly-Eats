@@ -9,7 +9,7 @@ Choices not covered by CLAUDE.md, or changes to it. Newest first.
   `cross_contact=explicit_protocol` mitigates `shared_prep_surface_utensils`; `flour_heavy_kitchen=no` mitigates
   `airborne_flour`. These go beyond the spec's examples.
 - **`mislabeling` is never added to a dish automatically.** §5.2's union rule doesn't include it, so it only shows
-  up at restaurant level. Open question for the interview: should every GF-labeled dish carry it?
+  up at restaurant level. Rohan confirmed (2026-12-02): don't add it to dishes for now; revisit after the interviews.
 - **Pathway status rule:** a confirm plus a mitigate/eliminate on the same pathway → `conflicting`; otherwise
   eliminates > mitigates > confirms; nothing → `unknown`. `restaurant_pathways` always lists all 11 pathways.
 - **`inherent_gluten`** on a dish is `confirmed` from the dish's own evidence, unless an establishment-wide fact
