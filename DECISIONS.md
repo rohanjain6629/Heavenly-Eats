@@ -2,6 +2,26 @@
 
 Choices not covered by CLAUDE.md, or changes to it. Newest first.
 
+## 2026-12-02 · M1 interfaces, taxonomy, text utils
+
+- **Taxonomy contents are drafts** (`TAXONOMY_REVIEWED = false`): `CATEGORY_PATHWAYS`, `METHOD_PATHWAYS`,
+  `PATHWAY_EFFECTS` and the negation key terms were written from common sense, for review after the interview.
+  `cross_contact=explicit_protocol` mitigates `shared_prep_surface_utensils`; `flour_heavy_kitchen=no` mitigates
+  `airborne_flour`. These go beyond the spec's examples.
+- **`mislabeling` is never added to a dish automatically.** §5.2's union rule doesn't include it, so it only shows
+  up at restaurant level. Open question for the interview: should every GF-labeled dish carry it?
+- **Pathway status rule:** a confirm plus a mitigate/eliminate on the same pathway → `conflicting`; otherwise
+  eliminates > mitigates > confirms; nothing → `unknown`. `restaurant_pathways` always lists all 11 pathways.
+- **`inherent_gluten`** on a dish is `confirmed` from the dish's own evidence, unless an establishment-wide fact
+  (`dedicated_gf=yes`) eliminates it. Tier is `contains_gluten` only while it stays confirmed.
+- **Hyphenation is matched both ways.** Joining `-\n` (as §4.4 says) turns "gluten-\nfree" into "glutenfree", which
+  would fail a "gluten-free" quote. `verifyQuote` tries the doc with and without the join.
+- **Exact matches must fall on word boundaries** (so "ries" doesn't match "Fries").
+- **Fuzzy similarity is Sørensen–Dice on token sets**, windows of n−1, n and n+1 tokens, only for quotes of at
+  least 4 tokens. Dice puts one substituted word in a 10-word quote at exactly 0.90; Jaccard would put it at 0.82.
+- **Canonical text keeps a map back to the original**, so the UI span is cut from the stored doc. NFKC runs per
+  grapheme, which matches whole-string NFKC for real text.
+
 ## 2026-12-02 · M0 scaffold
 
 - **Cache Components off.** `create-next-app` (Next.js 16.4.6) enables `cacheComponents`, and under it the
