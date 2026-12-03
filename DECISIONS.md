@@ -2,6 +2,35 @@
 
 Choices not covered by CLAUDE.md, or changes to it. Newest first.
 
+## 2026-12-03 · M5 UI on pending scores
+
+All §8 pages and §7 routes run on real Berkeley data: 766 active places, 11 with evidence, 9 thin, 746 with none
+(only 19 restaurants extracted so far). All 32 displayed facts have a matched span and a link; no score, label or
+points value is non-null anywhere.
+
+- **`scores` gets `coverage` and `pathways_json` columns** (migration `0002`). §3 had nowhere to store the coverage
+  state that drives the pending UI, or the restaurant-level pathways the page shows.
+- **OSM `diet:gluten_free` fallback mapping** (draft, review with §6.3): `only` → `dedicated_gf = yes`; `yes` →
+  `gf_options = some`; `limited` → `few`; `no` → `none`. Evidence is `kind: "osm_tag"` with the OSM link, dated by
+  `last_seen_at`.
+- **`gf_options = none` cites the menu pages** as `absence` evidence ("no dishes marked gluten-free…"), so every
+  displayed fact links somewhere. `pipeline:extract --cached-only` re-applies post-processing to the cached model
+  outputs without calling the API; used once to update the 19 existing extractions ($0).
+- **Lists filter and sort in memory** (≈800 rows per region): simpler than SQL over JSON columns, fast enough here.
+  Revisit for large regions.
+- **Map:** MapLibre 6 loads its web worker from a URL next to its own module, which the bundler doesn't preserve.
+  `scripts/copy-map-worker.mjs` (postinstall/predev/prebuild) copies it to `public/maplibre/` (gitignored, not
+  linted) and the map calls `setWorkerUrl`. Cluster counts use the style's own "Noto Sans Regular" (OpenFreeMap has
+  no Open Sans). OpenFreeMap positron style verified 2026-12-03. The map clamps its request box to the API's 0.5° limit.
+- **"Restaurant owner? Tell us"** is a `mailto:` with only a subject (no address yet), per §8's "placeholder".
+- **Pages:** dates are shown as "checked Dec 2026" in the region's time zone; facts not mentioned are listed in one
+  dated line ("Not mentioned on their website (checked Dec 2026): …"), never as negative labels (§6.2.6).
+
+**Noticed for the spot check (not changed):** Zachary's `cross_contact = explicit_protocol` is based on "Prep and
+cooking surfaces are not dairy-free or meat-free" and "exposure to wheat flour". Those are warnings, not practices, so
+it should be `acknowledged`. That also makes "shared prep surfaces" show as "sources disagree" on its page. The
+negation check doesn't catch it because neither quote contains a cross-contact key term.
+
 ## 2026-12-03 · M4 extract
 
 First live runs (Berkeley, Claude Haiku 5.5): 9 restaurants extracted from 10 API calls (2 Zachary's locations share

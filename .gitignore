@@ -48,3 +48,6 @@ context/
 
 # spot-check output (quotes from restaurant pages)
 /spotcheck.md
+
+# copied from node_modules by scripts/copy-map-worker.mjs
+/public/maplibre/

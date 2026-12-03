@@ -1,10 +1,11 @@
 // `pnpm run pipeline --region berkeley-ca [--refresh] [--go --extract-max N --budget USD]` (CLAUDE.md §4.6).
-// Extraction is a dry run unless --go is passed. Step 04 (score) is added in M5.
+// Extraction is a dry run unless --go is passed. Step 04 writes pending scores (§6 is on hold).
 import { getRegion } from "@/lib/regions";
 import { runIngestOsm } from "./01-ingest-osm";
 import { runFillOverture } from "./01b-fill-overture";
 import { runCrawl } from "./02-crawl";
 import { DEFAULT_BUDGET_USD, DEFAULT_MAX, runExtract } from "./03-extract";
+import { runScore } from "./04-score";
 import { PlaywrightRenderer } from "./lib/crawl/render";
 import { openPipelineDb } from "./lib/db";
 import { argValue, hasFlag, loadEnv, requireUserAgent } from "./lib/env";
@@ -33,6 +34,7 @@ async function main() {
       budgetUsd: Number(argValue("budget") ?? DEFAULT_BUDGET_USD),
       go,
     });
+    await runScore(db, region);
   } finally {
     await renderer?.close();
     client.close();

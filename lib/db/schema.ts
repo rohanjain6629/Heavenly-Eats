@@ -171,7 +171,9 @@ export const scores = sqliteTable(
     score: real("score"),
     label: text("label"),
     confidence: text("confidence"),
+    coverage: text("coverage").notNull().default("no_evidence"), // no_evidence | thin | evidence (§8)
     breakdownJson: text("breakdown_json", { mode: "json" }).notNull(),
+    pathwaysJson: text("pathways_json", { mode: "json" }), // ScoreOutput.restaurant_pathways
     dishRisksJson: text("dish_risks_json", { mode: "json" }).notNull(),
     outputHash: text("output_hash").notNull(),
     computedAt: text("computed_at").notNull(),

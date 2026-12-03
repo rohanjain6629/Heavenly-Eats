@@ -30,14 +30,30 @@ export function dishKey(restaurantId: number, name: string): string {
   return createHash("sha1").update(`${restaurantId}:${canonicalize(name)}`).digest("hex");
 }
 
-export function gfOptions(dishes: readonly Dish[], menuComplete: boolean): Fact<"ample" | "some" | "few" | "none"> {
+// "none" is an absence: its evidence is the menu pages that were read in full, so it still links somewhere.
+export function gfOptions(
+  dishes: readonly Dish[],
+  menuComplete: boolean,
+  menuDocs: readonly Pick<LabeledDoc, "dbId" | "url" | "fetchedAt" | "scope">[] = [],
+): Fact<"ample" | "some" | "few" | "none"> {
   const gf = dishes.filter((d) => d.gf_marked === "labeled" || d.gf_marked === "on_request");
   const n = gf.length;
   const evidence = gf.slice(0, 3).flatMap((d) => d.evidence.slice(0, 1));
   if (n >= 8) return { value: "ample", evidence };
   if (n >= 3) return { value: "some", evidence };
   if (n >= 1) return { value: "few", evidence };
-  return menuComplete ? { value: "none", evidence: [] } : { value: "unknown", evidence: [] };
+  if (!menuComplete || !menuDocs.length) return { value: "unknown", evidence: [] };
+  return {
+    value: "none",
+    evidence: menuDocs.map((d) => ({
+      kind: "absence",
+      doc_id: String(d.dbId),
+      url: d.url,
+      span: "no dishes marked gluten-free or available gluten-free on request",
+      observed_at: d.fetchedAt,
+      scope: d.scope,
+    })),
+  };
 }
 
 export function postprocess(out: LlmOutput, seen: readonly LabeledDoc[], restaurantId: number, truncated: boolean): Processed {
@@ -128,7 +144,11 @@ export function postprocess(out: LlmOutput, seen: readonly LabeledDoc[], restaur
 
   const facts = {
     ...factsOut,
-    gf_options: gfOptions(dishes, out.facts.menu_complete),
+    gf_options: gfOptions(
+      dishes,
+      out.facts.menu_complete,
+      docs.filter((d) => d.role === "menu" && d.text),
+    ),
     menu_complete: out.facts.menu_complete,
     // Shown only when nothing the model claimed was thrown out; otherwise it may restate a dropped claim.
     short_summary: downgraded.length ? "" : out.facts.short_summary.trim(),

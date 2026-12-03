@@ -1,8 +1,9 @@
-// `pnpm run pipeline:extract --region berkeley-ca [--max 5] [--budget 1] [--go]` (§4.3).
+// `pnpm run pipeline:extract --region berkeley-ca [--max 5] [--budget 1] [--go | --cached-only]` (§4.3).
 // Without --go this is a dry run: it prints what would be sent and the estimated cost, and calls
 // nothing. With --go it stops before any call that would push spend past --budget (USD).
 // Chain locations with the same docs share one call, and raw outputs are cached on disk, so a
-// re-run or a crash never pays twice for the same input.
+// re-run or a crash never pays twice for the same input. --cached-only re-applies post-processing to
+// cached outputs and never calls the API (free).
 import { createHash } from "node:crypto";
 import { join } from "node:path";
 import { and, desc, eq } from "drizzle-orm";
@@ -30,6 +31,7 @@ export interface ExtractOptions {
   max: number;
   budgetUsd: number;
   go: boolean;
+  cachedOnly?: boolean; // reprocess cached outputs only; never calls the API
   call?: CallModel; // default: the real Anthropic API
   httpCacheDir?: string;
   llmCacheDir?: string;
@@ -139,7 +141,7 @@ export async function runExtract(db: Db, region: Region, opts: ExtractOptions) {
     });
   }
 
-  const all = [...groups.values()];
+  const all = [...groups.values()].filter((g) => g.cached || !opts.cachedOnly);
   const toCall = all.filter((g) => !g.cached);
   const price = priceFor(opts.model);
   const estIn = toCall.reduce((s, g) => s + g.estInputTokens, 0);
@@ -169,7 +171,7 @@ export async function runExtract(db: Db, region: Region, opts: ExtractOptions) {
     downgraded: 0,
     dryRun: !opts.go,
   };
-  if (!opts.go) {
+  if (!opts.go && !opts.cachedOnly) {
     log(`[extract] dry run: nothing was sent. Add --go to run it (spend stops at --budget, now ${usd(opts.budgetUsd)}).`);
     return summary;
   }
@@ -289,6 +291,7 @@ async function main() {
   loadEnv();
   const region = getRegion(argValue("region") ?? "berkeley-ca");
   const go = hasFlag("go");
+  const cachedOnly = hasFlag("cached-only");
   if (go && !process.env.ANTHROPIC_API_KEY?.trim()) {
     throw new Error("ANTHROPIC_API_KEY is empty. Add it to .env.local (see README), then run again.");
   }
@@ -299,6 +302,7 @@ async function main() {
       max: Number(argValue("max") ?? DEFAULT_MAX),
       budgetUsd: Number(argValue("budget") ?? DEFAULT_BUDGET_USD),
       go,
+      cachedOnly,
     });
   } finally {
     client.close();

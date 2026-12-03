@@ -220,9 +220,13 @@ describe("postprocess", () => {
     expect(fact(q.facts, "gf_options").flags).toContain("truncated_input");
   });
 
-  it("gf_options: none only with a full menu", () => {
-    expect(gfOptions([], true).value).toBe("none");
-    expect(gfOptions([], false).value).toBe("unknown");
+  it("gf_options: none only with a full menu, citing the menu pages", () => {
+    const menu = [{ dbId: 10, url: "https://chez.example/menu", fetchedAt: "2026-12-02T00:00:00Z", scope: "location" as const }];
+    const none = gfOptions([], true, menu);
+    expect(none.value).toBe("none");
+    expect(none.evidence[0]).toMatchObject({ kind: "absence", url: "https://chez.example/menu", doc_id: "10" });
+    expect(gfOptions([], true, []).value).toBe("unknown");
+    expect(gfOptions([], false, menu).value).toBe("unknown");
   });
 
   it("checks vision quotes against the model's transcription", () => {
@@ -389,6 +393,18 @@ describe("runExtract", () => {
     const s = await runExtract(db, berkeley, opts({ call: second.call, llmCacheDir }));
     expect(second.log).toHaveLength(0);
     expect(s.reused).toBe(3);
+  });
+
+  it("--cached-only reprocesses cached outputs and never calls the API", async () => {
+    const db = await seed();
+    const llmCacheDir = mkdtempSync(join(tmpdir(), "ogs-llm-"));
+    await runExtract(db, berkeley, opts({ call: fakeCall().call, llmCacheDir, max: 1 }));
+    await db.delete(extractions);
+    const second = fakeCall();
+    const s = await runExtract(db, berkeley, opts({ call: second.call, llmCacheDir, go: false, cachedOnly: true }));
+    expect(second.log).toHaveLength(0);
+    expect(s.reused).toBe(2); // both Chez locations share the cached output
+    expect(s.calls).toBe(0);
   });
 
   it("stops before passing the budget", async () => {

@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "postinstall": "node scripts/copy-map-worker.mjs",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
@@ -15,7 +16,10 @@
     "pipeline:overture": "tsx pipeline/01b-fill-overture.ts",
     "pipeline:crawl": "tsx pipeline/02-crawl.ts",
     "pipeline:extract": "tsx pipeline/03-extract.ts",
-    "spotcheck": "tsx pipeline/spotcheck.ts"
+    "spotcheck": "tsx pipeline/spotcheck.ts",
+    "pipeline:score": "tsx pipeline/04-score.ts",
+    "predev": "node scripts/copy-map-worker.mjs",
+    "prebuild": "node scripts/copy-map-worker.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "1.16.0",
@@ -23,6 +27,7 @@
     "@libsql/client": "^0.18.0",
     "cheerio": "^1.2.0",
     "drizzle-orm": "^0.45.4",
+    "maplibre-gl": "6.20.0",
     "next": "16.4.6",
     "pdf-parse": "1.1.1",
     "playwright": "^1.65.2",
