@@ -2,6 +2,50 @@
 
 Choices not covered by CLAUDE.md, or changes to it. Newest first.
 
+## 2026-12-03 · M4 extract
+
+First live runs (Berkeley, Claude Haiku 5.5): 9 restaurants extracted from 10 API calls (2 Zachary's locations share
+one call; 2 calls returned malformed output and succeeded on a later run), **about $0.02 in total**. 47 dishes stored.
+No dish quote failed verification; 1 fact quote did. A run with `strict: true` failed with a 400 before any tokens were
+billed. A dry run over all 54 crawled restaurants estimates ~$0.57 (output tokens estimated high).
+
+- **Spend controls (Rohan asked for these).** `03-extract` is a dry run unless `--go` is passed: it prints the
+  restaurants, estimated tokens and estimated cost, and calls nothing. `--max` defaults to 5 and `--budget` to $1; a
+  call is skipped if its estimate would push spend past the budget. A model with no entry in `pipeline/pricing.ts`
+  can't be used for paid calls at all.
+- **`pipeline/pricing.ts` has real prices**, not TODOs: Haiku 5.5 is $0.10 / $0.50 per million input / output tokens
+  (prompts ≤100K tokens; $0.50 / $2.50 above), from Anthropic's published pricing as of 2026-12-02. The spec said to
+  leave TODOs so nothing is invented; these are published figures, and the budget cap needs them.
+- **No `temperature: 0`.** Haiku 5.5 rejects any non-default `temperature`/`top_p` with a 400. The forced tool call
+  plus the enum schema keeps output constrained instead. A forced `tool_choice` is allowed on Haiku 5.5 and skips
+  thinking, which also keeps output tokens low.
+- **No `strict: true` on the tool.** The API rejected the schema as "compiled grammar too large". Instead, zod
+  decodes `facts`/`dishes`/`transcriptions` if they arrive as a JSON string (seen live), the retry message says to
+  send objects, and invalid outputs are saved to `data/cache/llm/invalid/` for inspection. A restaurant that fails gets
+  an `extraction_errors` row and is retried on the next run.
+- **Chains share one call.** Restaurants whose current docs have the same `input_hash` are extracted once; the
+  output is post-processed per restaurant (dish keys include the restaurant id). Raw outputs are cached in
+  `data/cache/llm/<sha256(input_hash + extractor_hash)>.json`, so re-runs and crashes never pay twice.
+- **Doc order:** allergen pages, then any doc mentioning gluten/GF/celiac, then menu, about, other, catering.
+  Labels `d1…` are assigned once per restaurant, so a `max_tokens` split keeps the same ids. Tokens are estimated as
+  chars ÷ 3.5 (estimates only; actual usage comes from the API).
+- **Vision docs:** scanned PDFs over 10 pages and images over 5 MB are skipped (input marked truncated). The model
+  returns a `transcriptions` entry per file; it's stored as the doc's `text` (the hash stays the hash of the bytes),
+  and quotes from it are `quote_match: "vision"`.
+- **Post-processing choices:** `dedicated_gf = yes` must be quoted from a menu, about or allergen page; absence is
+  only accepted for `gf_labeling = none` / `dedicated_fryer = no_fryer` with `menu_complete`; `short_summary` is
+  blanked whenever any fact the model reported was downgraded, since it might restate the dropped claim; every fact
+  gets `truncated_input` when docs were dropped. `gf_options` evidence is the first few counted dishes' quotes.
+- **Spans end at the last word** ("…gluten-free fries", no full stop): `verifyQuote` cuts spans on canonical token
+  boundaries. Fine for display.
+- **`spotcheck.md` is gitignored** (it holds quoted restaurant text). Chain locations with the same extraction are
+  shown once.
+
+**Open question for Rohan (real data vs. common sense):** `flour_heavy_kitchen = yes` came back for 4 of 5
+spot-checked places on weak evidence: a bánh mì on the menu, "Homemade Curry Croquettes", "Freshly baked daily" at
+Sweetgreen, and Zachary's cornmeal-dusted crust. The prompt says "dough, bread, pasta or pastry made in house", but
+the model reads any bread item as in-house baking. Not changed yet; the spot check will show how often it's wrong.
+
 ## 2026-12-02 · M3 crawl
 
 Live runs (Berkeley, `--max 60`, 50 sites, ~4 min). Second run: 65 responses were 304 Not Modified.

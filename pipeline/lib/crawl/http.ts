@@ -49,6 +49,16 @@ export function normalizeUrl(url: string): string {
 
 const sha256 = (s: string) => createHash("sha256").update(s).digest("hex");
 
+// A cached response's bytes and content type, without a Fetcher (the extractor reads vision docs this way).
+export function readCachedResponse(cacheDir: string, url: string): { body: Buffer; contentType: string } | null {
+  const key = sha256(normalizeUrl(url));
+  const body = join(cacheDir, `${key}.body`);
+  const meta = join(cacheDir, `${key}.json`);
+  if (!existsSync(body)) return null;
+  const sidecar = existsSync(meta) ? (JSON.parse(readFileSync(meta, "utf8")) as Sidecar) : null;
+  return { body: readFileSync(body), contentType: sidecar?.content_type ?? "" };
+}
+
 class Semaphore {
   private waiting: (() => void)[] = [];
   constructor(private free: number) {}
@@ -225,8 +235,7 @@ export class Fetcher {
 
   // Raw bytes of a cached response (for vision docs read in M4).
   cachedBody(url: string): Buffer | null {
-    const p = this.paths(url).body;
-    return existsSync(p) ? readFileSync(p) : null;
+    return readCachedResponse(this.opts.cacheDir, url)?.body ?? null;
   }
 
   async get(url: string, maxBytes = MAX_HTML_BYTES): Promise<FetchOutcome> {

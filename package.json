@@ -13,9 +13,12 @@
     "pipeline": "tsx pipeline/run-all.ts",
     "pipeline:osm": "tsx pipeline/01-ingest-osm.ts",
     "pipeline:overture": "tsx pipeline/01b-fill-overture.ts",
-    "pipeline:crawl": "tsx pipeline/02-crawl.ts"
+    "pipeline:crawl": "tsx pipeline/02-crawl.ts",
+    "pipeline:extract": "tsx pipeline/03-extract.ts",
+    "spotcheck": "tsx pipeline/spotcheck.ts"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "1.16.0",
     "@duckdb/node-api": "2.0.1-r.1",
     "@libsql/client": "^0.18.0",
     "cheerio": "^1.2.0",

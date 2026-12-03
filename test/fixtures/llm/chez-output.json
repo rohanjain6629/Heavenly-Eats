@@ -1,0 +1,26 @@
+{
+  "_note": "Hand-written record_gf_facts tool input in the shape the model returns, for tests. Not a live response.",
+  "facts": {
+    "dedicated_gf": { "value": "unknown", "evidence_kind": "quote", "quotes": [], "doc_id": "" },
+    "gf_labeling": { "value": "Clear_Marks", "evidence_kind": "quote", "quotes": ["Grilled Salmon (GF) 24.00", "(GF) = made without gluten"], "doc_id": "d2" },
+    "dedicated_fryer": { "value": "yes", "evidence_kind": "quote", "quotes": ["We have a dedicated fryer for our gluten-free fries."], "doc_id": "d1" },
+    "separate_pasta_water": { "value": "no", "evidence_kind": "quote", "quotes": ["All pasta, including GF pasta, is cooked in shared water."], "doc_id": "d1" },
+    "separate_toaster_or_oven": { "value": "unknown", "evidence_kind": "quote", "quotes": [], "doc_id": "" },
+    "separate_prep_area": { "value": "unknown", "evidence_kind": "quote", "quotes": [], "doc_id": "" },
+    "cross_contact": { "value": "disclaimer_only", "evidence_kind": "quote", "quotes": ["We cannot guarantee that any item is free of allergens."], "doc_id": "d2" },
+    "certification": { "value": "gffs", "evidence_kind": "quote", "quotes": ["Certified by the Gluten-Free Food Service program"], "doc_id": "d1" },
+    "flour_heavy_kitchen": { "value": "yes", "evidence_kind": "quote", "quotes": ["Our pasta is made fresh in house every morning"], "doc_id": "d2" },
+    "menu_complete": true,
+    "short_summary": "Dishes are marked GF and fries use a dedicated fryer."
+  },
+  "dishes": [
+    { "name": "Grilled Salmon", "menu_section": "Dinner", "category": "grilled_protein", "cooking_methods": ["grilled"], "gf_marked": "labeled", "quotes": ["Grilled Salmon (GF) 24.00"], "doc_id": "d2", "prep_notes": [] },
+    { "name": "Spaghetti Carbonara", "menu_section": "Dinner", "category": "pasta", "cooking_methods": ["boiled", "sauced"], "gf_marked": "on_request", "quotes": ["Spaghetti Carbonara 19.00"], "doc_id": "d2", "prep_notes": [{ "text": "GF pasta is cooked in shared water", "quotes": ["All pasta, including GF pasta, is cooked in shared water."], "doc_id": "d1" }] },
+    { "name": "Fried Calamari", "menu_section": "Starters", "category": "fried", "cooking_methods": ["fried", "breaded"], "gf_marked": "not_marked", "quotes": ["Crispy Fried Calamari 14.00"], "doc_id": "d2", "prep_notes": [] },
+    { "name": "House Salad", "menu_section": "Starters", "category": "salad_raw", "cooking_methods": ["raw"], "gf_marked": "labeled", "quotes": ["House Salad (GF) 11.00"], "doc_id": "d2", "prep_notes": [] },
+    { "name": "Lobster Roll", "menu_section": "Dinner", "category": "sandwich_bread", "cooking_methods": ["toasted"], "gf_marked": "not_marked", "quotes": ["Lobster Roll 30.00"], "doc_id": "d2", "prep_notes": [] },
+    { "name": "grilled salmon", "menu_section": "Dinner", "category": "grilled_protein", "cooking_methods": ["grilled"], "gf_marked": "labeled", "quotes": ["Grilled Salmon (GF) 24.00"], "doc_id": "d2", "prep_notes": [] },
+    { "name": "Chocolate Torte", "menu_section": "Desserts", "category": "bakery_dessert", "cooking_methods": ["baked_shared_oven"], "gf_marked": "labeled", "quotes": ["Flourless Chocolate Torte (GF) 9.00"], "doc_id": "d2", "prep_notes": [] }
+  ],
+  "transcriptions": []
+}

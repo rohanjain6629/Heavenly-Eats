@@ -24,6 +24,9 @@ pnpm dev               # http://localhost:3000
 | `pnpm db:migrate` | Apply migrations to `DATABASE_URL` |
 | `pnpm run pipeline --region berkeley-ca` | Run the data pipeline (`run` is required: pnpm 12 has a built-in `pipeline`). Add `--refresh` to ignore today's cache |
 | `pnpm run pipeline:osm` / `pipeline:overture` / `pipeline:crawl` | Run one step. Crawl takes `--max N` (default `MAX_RESTAURANTS`) |
+| `pnpm run pipeline:extract --max 5` | Dry run: shows how many restaurants would be sent to Claude and the estimated cost, sends nothing |
+| `pnpm run pipeline:extract --max 5 --go` | Real extraction. Needs `ANTHROPIC_API_KEY` in `.env.local`; stops before spend would pass `--budget` (default $1). `pnpm run pipeline` takes `--go`, `--extract-max N` and `--budget` too |
+| `pnpm spotcheck` | Writes `spotcheck.md` (5 restaurants, every found fact with its quote and link) for a human to tick ✅/❌ |
 | `pnpm lint` | ESLint |
 
 ## Licenses

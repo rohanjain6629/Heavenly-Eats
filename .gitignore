@@ -45,3 +45,6 @@ context/
 
 # local DB, fetch cache, downloaded pages/PDFs
 /data/
+
+# spot-check output (quotes from restaurant pages)
+/spotcheck.md
