@@ -4,6 +4,7 @@ import { and, eq, isNull } from "drizzle-orm";
 import type { Db } from "@/lib/db";
 import { restaurants } from "@/lib/db/schema";
 import type { Region } from "@/lib/regions";
+import { websiteOverride } from "../overrides";
 import { distanceMeters, nameSimilarity } from "./names";
 import { normalizeWebsite, siteKey } from "./site";
 
@@ -97,6 +98,7 @@ export async function fillWebsiteGaps(db: Db, region: Region, places: readonly O
 
   await db.transaction(async (tx) => {
     for (const r of gaps) {
+      if (websiteOverride(r.osmType, r.osmId)) continue; // a manual correction is final
       const m = matchOverture(r, places);
       const website = m && normalizeWebsite(m.place.websites[0]);
       if (!m || !website) continue;

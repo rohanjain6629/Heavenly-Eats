@@ -26,8 +26,9 @@ places** (restaurant 365, cafe 172, fast_food 131, bakery 31), 4 closed. Website
 **Open questions for Rohan (real data vs. common sense):**
 - ~~Add citysearch/groupon/hub.biz to the skip list?~~ **Done (Rohan, 2026-12-02):** they're directories with
   nothing to extract, so they're now treated like Yelp (`social_or_aggregator`, never fetched).
-- akiphilly.com is listed by Overture for Aki's Japanese Restaurant in Berkeley. The M3 website sanity check
-  won't catch it (the page contains "Aki"). Still open: per-restaurant override, or leave it?
+- **Manual website overrides (Rohan, 2026-12-02):** `pipeline/overrides.ts`, keyed by OSM `type/id`, wins over
+  OSM and Overture (`website_source = 'override'`); the Overture gap-fill skips overridden places. First entry
+  removes akiphilly.com from Aki's Japanese Restaurant (Berkeley). The correct site is unknown, so it's null.
 - ~~Treat `.edu` as multi-tenant?~~ **Done (Rohan, 2026-12-02):** campus eateries are not a chain. `.edu` sites
   are keyed by host + full path (like aggregator links), since several share one folder
   (`dining.berkeley.edu/campus-restaurants/...`). Rohan notes dining.berkeley.edu shows what each dining hall

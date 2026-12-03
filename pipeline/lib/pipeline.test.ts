@@ -1,10 +1,11 @@
 import { readFileSync } from "node:fs";
 import { eq } from "drizzle-orm";
 import { migrate } from "drizzle-orm/libsql/migrator";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { openDb, type Db } from "@/lib/db";
 import { osmRemaps, restaurants } from "@/lib/db/schema";
 import { getRegion, localDate } from "@/lib/regions";
+import { WEBSITE_OVERRIDES } from "../overrides";
 import { ingestPlaces } from "./ingest";
 import { nameSimilarity, normalizeName, uniqueSlug } from "./names";
 import { overpassQuery, parseOverpass, type OsmPlace, type OverpassResponse } from "./osm";
@@ -193,6 +194,36 @@ describe("ingestPlaces", () => {
     await ingestPlaces(db, berkeley, places(), T2);
     const [thai] = await db.select().from(restaurants).where(eq(restaurants.osmId, 1007));
     expect(thai).toMatchObject({ website: "https://thai.example/", websiteSource: "overture" });
+  });
+});
+
+describe("website overrides", () => {
+  afterEach(() => {
+    delete WEBSITE_OVERRIDES["node/1001"];
+    delete WEBSITE_OVERRIDES["node/1007"];
+  });
+
+  it("removes a wrong link and stops Overture from filling it back", async () => {
+    const db = (await openDb(":memory:")).db;
+    await migrate(db, { migrationsFolder: "./drizzle" });
+    WEBSITE_OVERRIDES["node/1001"] = { website: null, reason: "test", added: "2026-12-02" };
+    WEBSITE_OVERRIDES["node/1007"] = { website: "https://right.example/", reason: "test", added: "2026-12-02" };
+    await ingestPlaces(db, berkeley, parseOverpass(fixture, berkeley), T1);
+    const s = await fillWebsiteGaps(
+      db,
+      berkeley,
+      [{ id: "ov", name: "Chez Example", lat: 37.8796, lng: -122.2691, websites: ["https://wrong.example"] }],
+      T2,
+    );
+    expect(s.filled).toBe(0);
+    const [chez] = await db.select().from(restaurants).where(eq(restaurants.osmId, 1001));
+    expect(chez).toMatchObject({ website: null, websiteSource: null, siteKey: null });
+    const [thai] = await db.select().from(restaurants).where(eq(restaurants.osmId, 1007));
+    expect(thai).toMatchObject({ website: "https://right.example/", websiteSource: "override", siteKey: "right.example" });
+  });
+
+  it("only overrides verified Berkeley problems", () => {
+    expect(WEBSITE_OVERRIDES["node/318886214"]?.website).toBeNull();
   });
 });
 

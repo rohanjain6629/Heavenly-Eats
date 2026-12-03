@@ -3,6 +3,7 @@ import { eq } from "drizzle-orm";
 import type { Db } from "@/lib/db";
 import { osmRemaps, restaurants } from "@/lib/db/schema";
 import { FOOD_AMENITIES, type Region } from "@/lib/regions";
+import { websiteOverride } from "../overrides";
 import { distanceMeters, normalizeName, uniqueSlug } from "./names";
 import type { OsmPlace } from "./osm";
 import { siteKey } from "./site";
@@ -26,7 +27,11 @@ function placeFields(p: OsmPlace, existing: Row | undefined, now: string) {
   // until OSM gains one; an OSM website that disappeared is cleared.
   let website = existing?.website ?? null;
   let websiteSource = existing?.websiteSource ?? null;
-  if (p.website) {
+  const override = websiteOverride(p.osmType, p.osmId);
+  if (override) {
+    website = override.website;
+    websiteSource = override.website ? "override" : null;
+  } else if (p.website) {
     website = p.website;
     websiteSource = "osm";
   } else if (websiteSource !== "overture") {
