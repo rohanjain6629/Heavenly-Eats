@@ -72,7 +72,18 @@ function pdfPageCount(bytes: Buffer): number {
   return bytes.toString("latin1").match(/\/Type\s*\/Page(?!s)/g)?.length ?? 1;
 }
 
-function imageType(contentType: string, url: string): ImageType | null {
+// Servers mislabel images (a JPEG sent as image/png gets a 400), so the file's own bytes win.
+function sniffImage(b: Buffer): ImageType | null {
+  if (b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return "image/jpeg";
+  if (b.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))) return "image/png";
+  if (b.subarray(0, 4).toString("latin1") === "GIF8") return "image/gif";
+  if (b.subarray(0, 4).toString("latin1") === "RIFF" && b.subarray(8, 12).toString("latin1") === "WEBP") return "image/webp";
+  return null;
+}
+
+function imageType(contentType: string, url: string, bytes?: Buffer): ImageType | null {
+  const sniffed = bytes ? sniffImage(bytes) : null;
+  if (sniffed) return sniffed;
   const ct = contentType.split(";")[0].trim().toLowerCase();
   if ((IMAGE_TYPES as readonly string[]).includes(ct)) return ct as ImageType;
   const ext = /\.(jpe?g|png|gif|webp)(\?|$)/i.exec(url)?.[1].toLowerCase();
@@ -134,7 +145,7 @@ export function buildInput(labeled: readonly LabeledDoc[], opts: { cacheDir: str
         source: { type: "base64", media_type: "application/pdf", data: cached.body.toString("base64") },
       });
     } else {
-      const media = imageType(cached.contentType, d.url);
+      const media = imageType(cached.contentType, d.url, cached.body);
       if (!media || cached.body.length > MAX_IMAGE_BYTES || images >= MAX_VISION_IMAGES) {
         skipped.push(`${d.label} ${d.url}: image not usable (${media ?? "unknown type"}, ${cached.body.length} bytes)`);
         continue;

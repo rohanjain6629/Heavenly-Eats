@@ -133,6 +133,19 @@ describe("buildInput", () => {
     expect(built.truncated).toBe(true);
   });
 
+  it("uses the image's real format, not the server's content type", async () => {
+    const { writeFileSync } = await import("node:fs");
+    const { createHash } = await import("node:crypto");
+    const dir = mkdtempSync(join(tmpdir(), "ogs-img-"));
+    const url = "https://chez.example/menu.png";
+    const key = createHash("sha256").update(new URL(url).toString()).digest("hex");
+    writeFileSync(join(dir, `${key}.body`), Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0, 0, 0, 0]));
+    writeFileSync(join(dir, `${key}.json`), JSON.stringify({ content_type: "image/png" }));
+    const built = buildInput(labelDocs([doc({ kind: "image_vision", url })]), { cacheDir: dir });
+    const img = built.content.find((b) => b.type === "image") as { source: { media_type: string } };
+    expect(img.source.media_type).toBe("image/jpeg");
+  });
+
   it("hashes the input independently of doc order", () => {
     expect(inputHash(chezDocs)).toBe(inputHash([...chezDocs].reverse()));
   });
