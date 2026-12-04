@@ -1,9 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import MapLoader from "@/components/MapLoader";
-import { COVERAGE_COLOR, COVERAGE_TEXT } from "@/lib/display";
+import { LABEL_COLOR, UNVERIFIED_COLOR } from "@/lib/display";
 import { REGIONS } from "@/lib/regions";
-import type { Coverage } from "@/lib/scoring/types";
 
 export const dynamic = "force-dynamic";
 
@@ -21,10 +20,10 @@ export default async function MapPage({ params }: { params: Promise<{ region: st
           </Link>
         </h1>
         <ul className="flex flex-wrap gap-3 text-xs text-zinc-600 dark:text-zinc-400">
-          {(Object.keys(COVERAGE_TEXT) as Coverage[]).map((c) => (
-            <li key={c} className="flex items-center gap-1.5">
-              <span aria-hidden className="h-2.5 w-2.5 rounded-full" style={{ background: COVERAGE_COLOR[c] }} />
-              {COVERAGE_TEXT[c]}
+          {[...Object.entries(LABEL_COLOR), ["Unverified estimate", UNVERIFIED_COLOR]].map(([text, color]) => (
+            <li key={text} className="flex items-center gap-1.5">
+              <span aria-hidden className="h-2.5 w-2.5 rounded-full" style={{ background: color }} />
+              {text}
             </li>
           ))}
         </ul>

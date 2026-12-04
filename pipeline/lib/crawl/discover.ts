@@ -1,5 +1,5 @@
 // Menu discovery (CLAUDE.md §4.2 step 6): same-site links, or links on known menu hosts, whose URL
-// or anchor text looks like a menu. Priority: gluten/allergen > website:menu tag > menu > PDFs;
+// or anchor text looks like a menu. Priority: gluten/allergen/nutrition/ingredients > website:menu tag > menu > PDFs;
 // catering only when nothing else exists.
 import { getDomain } from "tldts";
 import { isSocialOrAggregator } from "../site";
@@ -7,8 +7,8 @@ import { isSocialOrAggregator } from "../site";
 export type DocRole = "menu" | "allergen" | "about" | "catering" | "other";
 
 export const MENU_HOSTS = /(^|\.)(singleplatform\.com|toasttab\.com|kwickmenu\.com|bentobox[a-z]*\.com|getbento\.com|popmenu\.com|slicelife\.com)$/i;
-const MENU_LINK = /menu|food|dinner|lunch|brunch|gluten|allergen|allergy|dietary/i;
-const ALLERGEN_LINK = /gluten|allergen|allergy|dietary|celiac|coeliac/i;
+const MENU_LINK = /menu|food|dinner|lunch|brunch|gluten|allergen|allergy|dietary|nutrition|ingredient/i;
+const ALLERGEN_LINK = /gluten|allergen|allergy|dietary|celiac|coeliac|nutrition|ingredient/i;
 const CATERING = /catering/i;
 const SKIP_EXT = /\.(jpe?g|png|gif|webp|svg|mp4|mov|zip|docx?|xlsx?|ics)(\?|$)/i;
 

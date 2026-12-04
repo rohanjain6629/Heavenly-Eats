@@ -6,7 +6,7 @@ import { createHash } from "node:crypto";
 import Anthropic from "@anthropic-ai/sdk";
 import { LlmOutput, TOOL_DESCRIPTION, TOOL_INPUT_SCHEMA, TOOL_NAME } from "./schema";
 
-export const PROMPT_PATH = "pipeline/prompts/extract.v2.md";
+export const PROMPT_PATH = "pipeline/prompts/extract.v3.md";
 export const MAX_OUTPUT_TOKENS = 16_000;
 
 export interface CallResult {

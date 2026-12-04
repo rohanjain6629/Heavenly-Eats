@@ -25,6 +25,7 @@ export interface ExtractedFacts {
   gf_labeling: Fact<"dedicated_menu" | "clear_marks" | "partial" | "none">;
   gf_options: Fact<"ample" | "some" | "few" | "none">; // computed in code (§4.3)
   dedicated_fryer: Fact<"yes" | "no_fryer" | "shared">;
+  separate_grill: Fact<"yes" | "no">; // separate GF grill/griddle or a separate pan (extract.v3)
   separate_pasta_water: Fact<"yes" | "no">;
   separate_toaster_or_oven: Fact<"yes" | "no">;
   separate_prep_area: Fact<"yes" | "no">;
@@ -40,6 +41,7 @@ export const FACT_KEYS = [
   "gf_labeling",
   "gf_options",
   "dedicated_fryer",
+  "separate_grill",
   "separate_pasta_water",
   "separate_toaster_or_oven",
   "separate_prep_area",
@@ -77,7 +79,8 @@ export interface Dish {
 // Reserved for §11: `never` means it can only be null for now.
 export type CommunitySignals = never;
 
-export type Profile = "celiac" | "sensitive" | "preference";
+// One strict standard for everyone until per-user profiles exist (§6.1).
+export type Profile = "strict";
 
 export interface ScoreInput {
   restaurant: { id: number; amenity: string; cuisine: string | null; osm_gf: string | null; brand_wikidata: string | null };
@@ -96,29 +99,39 @@ export interface ScoreInput {
 
 export type PathwayStatusValue = "mitigated" | "confirmed" | "eliminated" | "conflicting" | "unknown";
 
+export type Severity = "high" | "moderate" | "low";
+
 export interface PathwayStatus {
   pathway: Pathway;
   status: PathwayStatusValue;
+  severity: Severity | null; // null for inherent_gluten, which is handled as contains_gluten
   sources: { kind: EvidenceKind; n: number; latest: string }[];
   evidence: Evidence[];
 }
 
-export type DishTier = "lower" | "ask_first" | "avoid" | "contains_gluten" | "unknown";
+export type DishTier = "minimal" | "standard" | "high" | "contains_gluten" | "unknown";
 
 export interface DishRisk {
   dish_key: string;
   tier: DishTier;
   pathways: PathwayStatus[];
+  ask_about: string[]; // questions for the server: unmitigated pathways + HIDDEN_GLUTEN_PRIORS notes
 }
+
+export type Label = "Minimal caution" | "Standard caution" | "Extra caution" | "High caution" | "Not recommended";
+export type Confidence = "high" | "medium" | "low";
+export type ScoreTag = "no_evidence" | "no_user_backed_data" | "brand_level_info" | "truncated_input";
 
 export type Coverage = "no_evidence" | "thin" | "evidence";
 
 export interface ScoreOutput {
-  score: number | null;
-  label: string | null;
-  confidence: "high" | "medium" | "low" | null;
+  score: number; // integer 0–100, always present (no-evidence places get a cuisine estimate)
+  label: Label;
+  confidence: Confidence;
   coverage: Coverage;
-  breakdown: { factor: string; value: string; points: number | null; max: number | null; evidence: Evidence[] }[];
+  tags: ScoreTag[];
+  // weight = w·r, the evidence weight times recency (0 when the fact is unknown)
+  breakdown: { factor: string; value: string; points: number; max: number; weight: number; evidence: Evidence[] }[];
   restaurant_pathways: PathwayStatus[];
   dish_risks: DishRisk[];
   caps_applied: string[];

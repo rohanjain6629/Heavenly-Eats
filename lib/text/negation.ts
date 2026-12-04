@@ -11,6 +11,7 @@ const NEGATIONS = new Set(["not", "no", "isnt", "cannot", "cant", "shared", "sam
 
 export const SUPPORT_CHECK: Partial<Record<FactKey, { keyTerms: string[]; positiveValues: string[] }>> = {
   dedicated_fryer: { keyTerms: ["fryer", "fryers", "fried", "fry"], positiveValues: ["yes"] },
+  separate_grill: { keyTerms: ["grill", "griddle", "flattop", "pan", "grilled"], positiveValues: ["yes"] },
   cross_contact: {
     keyTerms: ["cross", "contact", "contamination", "separate", "dedicated", "protocol"],
     positiveValues: ["explicit_protocol"],

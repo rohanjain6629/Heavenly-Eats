@@ -22,6 +22,13 @@
       "when": 1796286483920,
       "tag": "0002_curly_wolfpack",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1796420573961,
+      "tag": "0003_early_frog_thor",
+      "breakpoints": true
     }
   ]
 }

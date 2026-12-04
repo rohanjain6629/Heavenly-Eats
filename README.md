@@ -27,7 +27,7 @@ pnpm dev               # http://localhost:3000
 | `pnpm run pipeline:extract --max 5` | Dry run: shows how many restaurants would be sent to Claude and the estimated cost, sends nothing |
 | `pnpm run pipeline:extract --max 5 --go` | Real extraction. Needs `ANTHROPIC_API_KEY` in `.env.local`; stops before spend would pass `--budget` (default $1). `pnpm run pipeline` takes `--go`, `--extract-max N` and `--budget` too |
 | `pnpm run pipeline:extract --cached-only --max 1000` | Re-apply post-processing to saved model outputs. Never calls the API (free) |
-| `pnpm run pipeline:score` | Write "pending" score rows: coverage, pathways, dish risks, no numbers (§6 is on hold) |
+| `pnpm run pipeline:score` | Compute formula v1 scores (0–100, caution label, confidence, dish tiers) for every active place; prints coverage and label counts |
 | `pnpm spotcheck` | Writes `spotcheck.md` (5 restaurants, every found fact with its quote and link) for a human to tick ✅/❌ |
 | `pnpm lint` | ESLint |
 

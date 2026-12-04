@@ -1,0 +1,88 @@
+{
+  "_note": "Spec v4 \u00a76.8. Expect 51\u201364, High caution (v1 \u2248 56).",
+  "restaurant": {
+    "id": 1,
+    "amenity": "restaurant",
+    "cuisine": "japanese",
+    "osm_gf": null,
+    "brand_wikidata": null
+  },
+  "facts": {
+    "dedicated_gf": {
+      "value": "unknown",
+      "evidence": []
+    },
+    "gf_labeling": {
+      "value": "partial",
+      "evidence": [
+        {
+          "kind": "quote",
+          "doc_id": "1",
+          "url": "https://example.com/menu",
+          "span": "gf_labeling: partial",
+          "quote_match": "exact",
+          "observed_at": "2026-11-01T00:00:00Z",
+          "scope": "location"
+        }
+      ]
+    },
+    "gf_options": {
+      "value": "few",
+      "evidence": [
+        {
+          "kind": "quote",
+          "doc_id": "1",
+          "url": "https://example.com/menu",
+          "span": "gf_options: few",
+          "quote_match": "exact",
+          "observed_at": "2026-11-01T00:00:00Z",
+          "scope": "location"
+        }
+      ]
+    },
+    "dedicated_fryer": {
+      "value": "unknown",
+      "evidence": []
+    },
+    "separate_grill": {
+      "value": "unknown",
+      "evidence": []
+    },
+    "separate_pasta_water": {
+      "value": "unknown",
+      "evidence": []
+    },
+    "separate_toaster_or_oven": {
+      "value": "unknown",
+      "evidence": []
+    },
+    "separate_prep_area": {
+      "value": "unknown",
+      "evidence": []
+    },
+    "cross_contact": {
+      "value": "unknown",
+      "evidence": []
+    },
+    "certification": {
+      "value": "unknown",
+      "evidence": []
+    },
+    "flour_heavy_kitchen": {
+      "value": "unknown",
+      "evidence": []
+    },
+    "menu_complete": true,
+    "short_summary": ""
+  },
+  "facts_meta": {
+    "extracted_at": "2026-11-01T00:00:00Z",
+    "truncated": false,
+    "docs": []
+  },
+  "osm_fallback": {},
+  "dishes": [],
+  "community": null,
+  "profile": "strict",
+  "today": "2026-12-02"
+}

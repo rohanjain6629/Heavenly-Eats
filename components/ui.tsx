@@ -1,7 +1,7 @@
 // Small shared UI pieces. Server components (no client state).
 import type { ReactNode } from "react";
-import { COVERAGE_COLOR, COVERAGE_TEXT, monthYear, STATUS_ICON } from "@/lib/display";
-import type { Coverage, Evidence, PathwayStatusValue } from "@/lib/scoring/types";
+import { COVERAGE_COLOR, COVERAGE_TEXT, LABEL_COLOR, monthYear, STATUS_ICON, UNVERIFIED_COLOR, UNVERIFIED_TEXT } from "@/lib/display";
+import type { Coverage, Evidence, Label, PathwayStatusValue } from "@/lib/scoring/types";
 
 export const DISCLAIMER = "Informational only. Not medical advice. Always confirm with the restaurant.";
 
@@ -82,4 +82,29 @@ export function EvidenceQuote({ e, tz }: { e: Evidence; tz: string }) {
 
 export function PageShell({ children, wide = false }: { children: ReactNode; wide?: boolean }) {
   return <main className={`mx-auto w-full px-4 py-8 ${wide ? "max-w-6xl" : "max-w-3xl"}`}>{children}</main>;
+}
+
+// Score + caution label. A no-evidence score is a cuisine estimate, so it is gray and always carries the
+// "Unverified" badge, never the label alone (§6.5 UI rule).
+export function ScoreBadge({ score, label, coverage, size = "sm" }: { score: number | null; label: Label | null; coverage: Coverage; size?: "sm" | "lg" }) {
+  if (score === null || !label) return <span className="text-xs text-zinc-500">Not scored yet</span>;
+  const unverified = coverage === "no_evidence";
+  const color = unverified ? UNVERIFIED_COLOR : LABEL_COLOR[label];
+  const box = size === "lg" ? "h-24 w-24 rounded-2xl text-4xl" : "h-10 w-10 rounded-lg text-base";
+  return (
+    <span className="inline-flex items-center gap-2.5">
+      <span
+        className={`inline-flex shrink-0 items-center justify-center font-semibold ${box} ${unverified ? "border-2 border-dashed" : "text-white"}`}
+        style={unverified ? { borderColor: color, color } : { background: color }}
+      >
+        {score}
+      </span>
+      <span className="flex flex-col gap-0.5">
+        <span className={`font-medium ${size === "lg" ? "text-2xl" : "text-sm"}`} style={{ color: unverified ? "#52525b" : color }}>
+          {label}
+        </span>
+        {unverified && <span className="w-fit rounded bg-zinc-100 px-1.5 py-0.5 text-xs text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">{UNVERIFIED_TEXT}</span>}
+      </span>
+    </span>
+  );
 }

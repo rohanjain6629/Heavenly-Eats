@@ -1,0 +1,104 @@
+{
+  "_note": "Spec v4 \u00a76.8: dedicated GF, teriyaki dish. Expect dish tier standard (hidden-gluten prior blocks minimal), ask_about mentions soy sauce.",
+  "restaurant": {
+    "id": 1,
+    "amenity": "restaurant",
+    "cuisine": null,
+    "osm_gf": null,
+    "brand_wikidata": null
+  },
+  "facts": {
+    "dedicated_gf": {
+      "value": "yes",
+      "evidence": [
+        {
+          "kind": "quote",
+          "doc_id": "1",
+          "url": "https://example.com/menu",
+          "span": "dedicated_gf: yes",
+          "quote_match": "exact",
+          "observed_at": "2026-11-01T00:00:00Z",
+          "scope": "location"
+        }
+      ]
+    },
+    "gf_labeling": {
+      "value": "unknown",
+      "evidence": []
+    },
+    "gf_options": {
+      "value": "unknown",
+      "evidence": []
+    },
+    "dedicated_fryer": {
+      "value": "unknown",
+      "evidence": []
+    },
+    "separate_grill": {
+      "value": "unknown",
+      "evidence": []
+    },
+    "separate_pasta_water": {
+      "value": "unknown",
+      "evidence": []
+    },
+    "separate_toaster_or_oven": {
+      "value": "unknown",
+      "evidence": []
+    },
+    "separate_prep_area": {
+      "value": "unknown",
+      "evidence": []
+    },
+    "cross_contact": {
+      "value": "unknown",
+      "evidence": []
+    },
+    "certification": {
+      "value": "unknown",
+      "evidence": []
+    },
+    "flour_heavy_kitchen": {
+      "value": "unknown",
+      "evidence": []
+    },
+    "menu_complete": true,
+    "short_summary": ""
+  },
+  "facts_meta": {
+    "extracted_at": "2026-11-01T00:00:00Z",
+    "truncated": false,
+    "docs": []
+  },
+  "osm_fallback": {},
+  "dishes": [
+    {
+      "dish_key": "teriyaki",
+      "name": "Teriyaki chicken",
+      "menu_section": null,
+      "category": "grilled_protein",
+      "cooking_methods": [
+        "grilled",
+        "sauced"
+      ],
+      "gf_marked": "labeled",
+      "prep_notes": [],
+      "evidence": [
+        {
+          "kind": "quote",
+          "doc_id": "1",
+          "url": "https://example.com/menu",
+          "span": "Teriyaki chicken",
+          "quote_match": "exact",
+          "observed_at": "2026-11-01T00:00:00Z",
+          "scope": "location"
+        }
+      ],
+      "doc_role": "menu",
+      "scope": "location"
+    }
+  ],
+  "community": null,
+  "profile": "strict",
+  "today": "2026-12-02"
+}

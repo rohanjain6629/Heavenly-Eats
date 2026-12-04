@@ -1,13 +1,13 @@
-// `pnpm run pipeline:score --region berkeley-ca` (§4.5). While §6 is on hold this writes "pending"
-// rows: coverage, pathways and dish risks from the stub, never a number. A row is inserted only
-// when output_hash changes, and restaurants.current_score_ids points at the latest per profile.
+// `pnpm run pipeline:score --region berkeley-ca` (§4.5): formula v1 scores for every active restaurant,
+// profile "strict". A row is inserted only when output_hash changes, and restaurants.current_score_ids
+// points at the latest per profile. Prints counts by coverage and by label.
 import { createHash } from "node:crypto";
 import { and, desc, eq } from "drizzle-orm";
 import type { Db } from "@/lib/db";
 import { restaurants, scores } from "@/lib/db/schema";
 import { buildScoreInput, PROFILES } from "@/lib/data/scoreInput";
 import { getRegion, localDate, type Region } from "@/lib/regions";
-import { FORMULA_VERSION, score, type Coverage } from "@/lib/scoring";
+import { FORMULA_VERSION, score, type Coverage, type Label } from "@/lib/scoring";
 import { openPipelineDb } from "./lib/db";
 import { argValue, loadEnv } from "./lib/env";
 
@@ -22,6 +22,7 @@ export async function runScore(db: Db, region: Region, opts: { now?: Date; log?:
     .where(and(eq(restaurants.regionSlug, region.slug), eq(restaurants.status, "active")));
 
   const counts: Record<Coverage, number> = { evidence: 0, thin: 0, no_evidence: 0 };
+  const labels: Partial<Record<Label, number>> = {};
   let inserted = 0;
   for (const r of active) {
     const current: Record<string, number> = {};
@@ -50,6 +51,8 @@ export async function runScore(db: Db, region: Region, opts: { now?: Date; log?:
             coverage: out.coverage,
             breakdownJson: out.breakdown,
             pathwaysJson: out.restaurant_pathways,
+            tagsJson: out.tags,
+            capsJson: out.caps_applied,
             dishRisksJson: out.dish_risks,
             outputHash,
             computedAt: at,
@@ -58,13 +61,17 @@ export async function runScore(db: Db, region: Region, opts: { now?: Date; log?:
         current[profile] = row.id;
         inserted++;
       }
-      if (profile === "celiac") counts[out.coverage]++;
+      if (profile === "strict") {
+        counts[out.coverage]++;
+        labels[out.label] = (labels[out.label] ?? 0) + 1;
+      }
     }
     await db.update(restaurants).set({ currentScoreIds: current }).where(eq(restaurants.id, r.id));
   }
   log(`[score] formula ${FORMULA_VERSION} · ${active.length} active restaurants · ${inserted} new score rows`);
   log(`[score] coverage: evidence ${counts.evidence} · thin ${counts.thin} · no_evidence ${counts.no_evidence}`);
-  return { counts, inserted };
+  log(`[score] labels: ${Object.entries(labels).map(([l, n]) => `${l} ${n}`).join(" · ")}`);
+  return { counts, labels, inserted };
 }
 
 async function main() {

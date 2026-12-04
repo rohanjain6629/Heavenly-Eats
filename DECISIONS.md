@@ -2,7 +2,53 @@
 
 Choices not covered by CLAUDE.md, or changes to it. Newest first.
 
-## 2026-12-03 · M5 UI on pending scores
+## 2026-12-04 · M5 risk model (formula v1, spec v4)
+
+Spec v4 (`CLAUDE(formualspecs).md`, from Rohan's interview) replaced CLAUDE.md on 2026-12-03: §6 is FINAL and the
+milestones renumber (M5 = risk model, M6 = UI). All §6.8 golden tests pass at the spec's hand-computed values
+(mariposa 92, chipotle 81, five-tacos 71, mia-francesca 67, jin-28 56, kung-fu-malatang 40, kimchi-garden 40), with the
+rank order and the dish-tier cases.
+
+**Founder decisions added to the spec (Rohan, 2026-12-03):** explicit in-house dough/bread → −3 before the gates
+(`minus_3_in_house_dough`); map shows 80+ by default (kept as written); restaurant pages link the restaurant's own site
+and a Find Me Gluten Free *search* (FMGF itself is never fetched, so its exact page URL isn't looked up).
+
+**Open, asked Rohan:** the monotonicity rule ("adding `partial`, `few` or better never drops a place below its
+no-evidence score") fails for Mexican places with `gf_options = few` alone: 8/15 = 53 < the Mexican prior of 55, so the
+score goes 55 → 54. Fixing it needs a constant change (e.g. `few` = 9), so it is left as written and pinned by a test
+named KNOWN CONFLICT. Every other cuisine/fact combination passes.
+
+Interpretations of the spec (no new numbers):
+- **The 79 cap skips dedicated GF places.** §6.4 lists it after the dedicated floor; applied literally, a 100% GF kitchen
+  with no item labels would go 92 → 79. A dedicated kitchen doesn't need item labels, so the cap applies only to
+  non-dedicated places.
+- **Gates are recorded in `caps_applied` only when they change the score** ("explains every capped score").
+- **The dedicated-GF floor needs document evidence with w ≥ 0.8** after the chain-wide multiplier (a chain-wide quote,
+  0.81, qualifies; an OSM `only` tag, 0.5, doesn't).
+- **A fact's w·r is its best single piece of evidence.** Recency uses age = today − `observed_at` in years of 365.25 days.
+- **Cuisine priors:** OSM `cuisine` can hold several values (`pizza;italian`); a rule matches if any value is in its
+  list, rules checked in the spec's order. `fast_food` is matched on the amenity.
+- **Coverage counts known facts after the OSM fallback**, with `certification = none_found` treated as unknown
+  everywhere. Facts without points (`dedicated_gf`, `flour_heavy_kitchen`) still count toward coverage.
+- **Hidden-gluten priors** match dish names (and the `stir_fried` method for soy sauce). "Seared" only counts for fish.
+  Imitation crab also matches its usual menu names (krab, surimi, crab stick).
+- **`ask_about`** lists the question for every pathway on the dish that isn't mitigated or eliminated, plus the
+  hidden-gluten notes. "Questions to ask your server" is the union over GF-marked and on-request dishes.
+- **Prompt `extract.v3`**, not v2 as the spec names it: our v2 already existed (the dough rule) without `separate_grill`.
+  v3 adds `separate_grill`, counts allergen charts and full ingredient lists as `clear_marks`, and says a warning that
+  food is exposed to gluten is not a cross-contact practice (the Zachary's misread).
+- **`scores` gets `tags_json` and `caps_json`** (migration `0003`), and `profile` is now `strict`. Old pending rows stay
+  in the table; `current_score_ids` points at the new ones.
+- **Live run (Berkeley, `extract.v3`, 82 restaurants, $0.12, 0 quote failures):** evidence 16 · thin 31 · no_evidence
+  719. Labels: Extra caution 3 · High caution 64 · Not recommended 699. Top score is 79 (Cha Ya), so **the map's 80+
+  default shows nothing in Berkeley today.** Coverage dropped from the pending stub's 42/41 because v4 counts known facts
+  (a place read with 0 facts is now no_evidence). v3 asserts "no GF labeling" less often (scored 0 anyway), but
+  `gf_labeling` flipped clear_marks → partial at Zachary's, Mẹ Và Con and Tigerlily, which triggers the 79 cap: the
+  model wavers between the two on the same page. For the spot check.
+- **No-evidence display follows §6.5 for now:** score, label and a gray "Unverified: cuisine estimate only" badge. The
+  mockup shows the alternative (gray "est." with no label) for Rohan to choose.
+
+## 2026-12-03 · M5 UI on pending scores (now M6 groundwork)
 
 All §8 pages and §7 routes run on real Berkeley data: 766 active places, 11 with evidence, 9 thin, 746 with none
 (only 19 restaurants extracted so far). All 32 displayed facts have a matched span and a link; no score, label or

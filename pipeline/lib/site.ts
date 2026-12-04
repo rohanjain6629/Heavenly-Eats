@@ -4,7 +4,7 @@ import { getDomain, parse } from "tldts";
 // Social and aggregator hosts (§4.2 step 1). Never fetched. citysearch, groupon and hub.biz are
 // directories Overture sometimes lists as a restaurant's website (added 2026-12-02, see DECISIONS.md).
 export const SOCIAL_OR_AGGREGATOR =
-  /(^|\.)(facebook\.com|instagram\.com|linktr\.ee|yelp\.[a-z.]+|doordash\.com|ubereats\.com|grubhub\.com|postmates\.com|tiktok\.com|citysearch\.com|groupon\.com|hub\.biz)$/i;
+  /(^|\.)(facebook\.com|instagram\.com|linktr\.ee|yelp\.[a-z.]+|doordash\.com|ubereats\.com|grubhub\.com|postmates\.com|tiktok\.com|citysearch\.com|groupon\.com|hub\.biz|findmeglutenfree\.com|reddit\.com)$/i;
 
 // Hosts that serve many unrelated businesses. Their registrable domain is not a brand, so the
 // site_key keeps the subdomain and first path segment instead.

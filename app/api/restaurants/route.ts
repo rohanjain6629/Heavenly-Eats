@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getDb } from "@/lib/db";
 import { ListParams, searchParamsObject } from "@/lib/data/params";
 import { listRestaurants } from "@/lib/data/queries";
+import type { Label } from "@/lib/scoring/types";
 
 export const dynamic = "force-dynamic";
 
@@ -13,6 +14,9 @@ export async function GET(request: Request) {
     region: p.region,
     q: p.q,
     coverage: p.coverage,
+    label: p.label as Label | undefined,
+    minScore: p.min_score,
+    cuisine: p.cuisine,
     chip: p.chip,
     includeBars: p.bars === "1",
     limit: p.limit,

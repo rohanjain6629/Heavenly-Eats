@@ -7,7 +7,7 @@ import type { Dish, Evidence, ExtractedFacts, Fact, FactKey, Profile, ScoreInput
 
 type Restaurant = typeof restaurants.$inferSelect;
 
-export const PROFILES: Profile[] = ["celiac", "sensitive", "preference"];
+export const PROFILES: Profile[] = ["strict"];
 
 export const osmUrl = (r: Pick<Restaurant, "osmType" | "osmId">) =>
   r.osmType && r.osmId ? `https://www.openstreetmap.org/${r.osmType}/${r.osmId}` : null;

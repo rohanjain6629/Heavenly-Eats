@@ -167,13 +167,15 @@ export const scores = sqliteTable(
       .notNull()
       .references(() => restaurants.id),
     formulaVersion: text("formula_version").notNull(),
-    profile: text("profile").notNull(), // celiac | sensitive | preference
+    profile: text("profile").notNull(), // strict (one standard until per-user profiles exist)
     score: real("score"),
     label: text("label"),
     confidence: text("confidence"),
     coverage: text("coverage").notNull().default("no_evidence"), // no_evidence | thin | evidence (§8)
     breakdownJson: text("breakdown_json", { mode: "json" }).notNull(),
     pathwaysJson: text("pathways_json", { mode: "json" }), // ScoreOutput.restaurant_pathways
+    tagsJson: text("tags_json", { mode: "json" }), // ScoreOutput.tags
+    capsJson: text("caps_json", { mode: "json" }), // ScoreOutput.caps_applied
     dishRisksJson: text("dish_risks_json", { mode: "json" }).notNull(),
     outputHash: text("output_hash").notNull(),
     computedAt: text("computed_at").notNull(),

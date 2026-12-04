@@ -1,0 +1,17 @@
+{
+  "_note": "Spec v4 \u00a76.8: no facts. Expect \u226450, tag no_evidence, coverage no_evidence (v1 \u2248 40).",
+  "restaurant": {
+    "id": 1,
+    "amenity": "restaurant",
+    "cuisine": "hotpot",
+    "osm_gf": null,
+    "brand_wikidata": null
+  },
+  "facts": null,
+  "facts_meta": null,
+  "osm_fallback": {},
+  "dishes": [],
+  "community": null,
+  "profile": "strict",
+  "today": "2026-12-02"
+}

@@ -1,10 +1,13 @@
 "use client";
-// MapLibre map (§8): clustered GeoJSON points colored by coverage, refetched on a debounced moveend.
-import { useEffect, useRef } from "react";
+// MapLibre map (§8): clustered GeoJSON points colored by label, refetched on a debounced moveend.
+// Shows only places scoring 80+ until "Show all" is on, with a count of what's hidden.
+import { useEffect, useRef, useState } from "react";
 import * as maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
-import { COVERAGE_COLOR, COVERAGE_TEXT } from "@/lib/display";
+import { LABEL_COLOR, UNVERIFIED_COLOR } from "@/lib/display";
 import type { MapPoint } from "@/lib/data/queries";
+
+const MIN_SCORE_DEFAULT = 80;
 
 const STYLE_URL = "https://tiles.openfreemap.org/styles/positron";
 // Served from public/ (scripts/copy-map-worker.mjs); the default URL breaks under the bundler.
@@ -29,6 +32,15 @@ const escapeHtml = (s: string) => s.replace(/[&<>"']/g, (ch) => `&#${ch.charCode
 
 export default function RestaurantMap({ region, bbox }: { region: string; bbox: Bbox }) {
   const container = useRef<HTMLDivElement>(null);
+  const [showAll, setShowAll] = useState(false);
+  const [count, setCount] = useState<{ shown: number; inView: number } | null>(null);
+  const showAllRef = useRef(showAll);
+  const reload = useRef<() => void>(() => {});
+
+  useEffect(() => {
+    showAllRef.current = showAll;
+    reload.current();
+  }, [showAll]);
 
   useEffect(() => {
     if (!container.current) return;
@@ -48,18 +60,29 @@ export default function RestaurantMap({ region, bbox }: { region: string; bbox: 
     async function load() {
       controller?.abort();
       controller = new AbortController();
-      const q = new URLSearchParams({ region, ...Object.fromEntries(Object.entries(clampedBbox(map)).map(([k, v]) => [k, v.toFixed(5)])) });
+      const q = new URLSearchParams({
+        region,
+        min_score: String(showAllRef.current ? 0 : MIN_SCORE_DEFAULT),
+        ...Object.fromEntries(Object.entries(clampedBbox(map)).map(([k, v]) => [k, v.toFixed(5)])),
+      });
       try {
         const res = await fetch(`/api/map?${q}`, { signal: controller.signal });
         if (!res.ok) return;
-        const points = (await res.json()) as MapPoint[];
+        const { points, inView } = (await res.json()) as { points: MapPoint[]; inView: number };
+        setCount({ shown: points.length, inView });
         const source = map.getSource("places") as maplibregl.GeoJSONSource | undefined;
         source?.setData({
           type: "FeatureCollection",
           features: points.map((p) => ({
             type: "Feature",
             geometry: { type: "Point", coordinates: [p.lng, p.lat] },
-            properties: { slug: p.slug, name: p.name, coverage: p.coverage },
+            properties: {
+              slug: p.slug,
+              name: p.name,
+              score: p.score ?? 0,
+              color: p.coverage === "no_evidence" || !p.label ? UNVERIFIED_COLOR : LABEL_COLOR[p.label],
+              caption: p.coverage === "no_evidence" ? `Unverified estimate · ${p.score}` : `${p.score} · ${p.label}`,
+            },
           })),
         });
       } catch {
@@ -97,7 +120,7 @@ export default function RestaurantMap({ region, bbox }: { region: string; bbox: 
           "circle-radius": 6,
           "circle-stroke-width": 1.5,
           "circle-stroke-color": "#ffffff",
-          "circle-color": ["match", ["get", "coverage"], "evidence", COVERAGE_COLOR.evidence, "thin", COVERAGE_COLOR.thin, COVERAGE_COLOR.no_evidence],
+          "circle-color": ["get", "color"],
         },
       });
 
@@ -110,11 +133,11 @@ export default function RestaurantMap({ region, bbox }: { region: string; bbox: 
       map.on("click", "points", (e: maplibregl.MapLayerMouseEvent) => {
         const f = e.features?.[0];
         if (!f) return;
-        const { slug, name, coverage } = f.properties as { slug: string; name: string; coverage: keyof typeof COVERAGE_TEXT };
+        const { slug, name, caption } = f.properties as { slug: string; name: string; caption: string };
         new maplibregl.Popup({ offset: 8 })
           .setLngLat((f.geometry as unknown as { coordinates: [number, number] }).coordinates)
           .setHTML(
-            `<a href="/restaurant/${encodeURIComponent(slug)}" style="font-weight:600;text-decoration:underline">${escapeHtml(name)}</a><br><span style="font-size:12px">${COVERAGE_TEXT[coverage] ?? ""}</span>`,
+            `<a href="/restaurant/${encodeURIComponent(slug)}" style="font-weight:600;text-decoration:underline">${escapeHtml(name)}</a><br><span style="font-size:12px">${escapeHtml(caption)}</span>`,
           )
           .addTo(map);
       });
@@ -125,6 +148,9 @@ export default function RestaurantMap({ region, bbox }: { region: string; bbox: 
       load();
     });
     map.on("moveend", scheduleLoad);
+    reload.current = () => {
+      if (map.isStyleLoaded()) load();
+    };
 
     return () => {
       clearTimeout(timer);
@@ -133,5 +159,25 @@ export default function RestaurantMap({ region, bbox }: { region: string; bbox: 
     };
   }, [region, bbox]);
 
-  return <div ref={container} className="h-full w-full" />;
+  return (
+    <div className="relative h-full w-full">
+      <div ref={container} className="h-full w-full" />
+      <div className="absolute left-3 top-3 flex flex-wrap items-center gap-2">
+        {count && (
+          <span className="rounded-md border border-black/10 bg-white/95 px-3 py-1.5 text-xs text-zinc-700 shadow-sm">
+            {showAll
+              ? `Showing all ${count.shown} places here`
+              : `Showing ${count.shown} of ${count.inView}: places below ${MIN_SCORE_DEFAULT} hidden`}
+          </span>
+        )}
+        <button
+          type="button"
+          onClick={() => setShowAll((v) => !v)}
+          className="rounded-md border border-black/10 bg-white/95 px-3 py-1.5 text-xs font-medium text-zinc-900 shadow-sm hover:bg-white"
+        >
+          {showAll ? `Only ${MIN_SCORE_DEFAULT}+` : "Show all"}
+        </button>
+      </div>
+    </div>
+  );
 }

@@ -1,14 +1,16 @@
 import Link from "next/link";
-import { CoverageBadge, Disclaimer, PageShell } from "@/components/ui";
+import { Disclaimer, PageShell } from "@/components/ui";
 import { getDb } from "@/lib/db";
-import { coverageCounts } from "@/lib/data/queries";
+import { regionCounts } from "@/lib/data/queries";
+import { LABEL_COLOR } from "@/lib/display";
+import { LABEL_BANDS } from "@/lib/scoring/constants";
 import { REGIONS } from "@/lib/regions";
 
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
   const db = await getDb();
-  const regions = await Promise.all(Object.values(REGIONS).map(async (r) => ({ ...r, counts: await coverageCounts(db, r.slug) })));
+  const regions = await Promise.all(Object.values(REGIONS).map(async (r) => ({ ...r, counts: await regionCounts(db, r.slug) })));
   return (
     <PageShell>
       <h1 className="text-3xl font-semibold tracking-tight">Gluten-free risk, with the evidence shown</h1>
@@ -24,7 +26,7 @@ export default async function Home() {
         <input
           id="q"
           name="q"
-          placeholder="Search Berkeley restaurants or cuisines"
+          placeholder="Search a restaurant or a dish, like “GF pizza”"
           className="min-w-0 flex-1 rounded-md border border-black/15 bg-transparent px-3 py-2 dark:border-white/20"
         />
         <button className="rounded-md bg-zinc-900 px-4 py-2 text-white dark:bg-zinc-100 dark:text-zinc-900">Search</button>
@@ -42,12 +44,16 @@ export default async function Home() {
                 <span className="font-medium">
                   {r.name}, {r.state}
                 </span>
-                <span className="mt-2 flex flex-wrap gap-2 text-sm text-zinc-600 dark:text-zinc-400">
-                  {r.counts.evidence + r.counts.thin} restaurants with evidence · {r.counts.no_evidence} without
+                <span className="mt-2 block text-sm text-zinc-600 dark:text-zinc-400">
+                  {r.counts.coverage.evidence + r.counts.coverage.thin} places with verified info · {r.counts.coverage.no_evidence} cuisine estimates only
                 </span>
-                <span className="mt-2 flex flex-wrap gap-2">
-                  <CoverageBadge coverage="evidence" /> {r.counts.evidence}
-                  <CoverageBadge coverage="thin" /> {r.counts.thin}
+                <span className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-xs text-zinc-700 dark:text-zinc-300">
+                  {LABEL_BANDS.filter((b) => r.counts.labels[b.label]).map((b) => (
+                    <span key={b.label} className="inline-flex items-center gap-1.5">
+                      <span aria-hidden className="h-2 w-2 rounded-full" style={{ background: LABEL_COLOR[b.label] }} />
+                      {b.label} {r.counts.labels[b.label]}
+                    </span>
+                  ))}
                 </span>
               </Link>
             ) : (
@@ -60,7 +66,7 @@ export default async function Home() {
       </ul>
 
       <p className="mt-10 text-sm text-zinc-600 dark:text-zinc-400">
-        Scores are still in development, so for now we show the evidence itself.{" "}
+        Every score is built from quotes on the restaurant&apos;s own pages, and you can see exactly how.{" "}
         <Link href="/methodology" className="underline underline-offset-2">
           How this works
         </Link>

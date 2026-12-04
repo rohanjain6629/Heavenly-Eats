@@ -1,0 +1,108 @@
+{
+  "_note": "Spec v4 \u00a76.8: chain allergen chart, brand scope (w = 0.81). Expect 80\u201389, Standard caution (v1 \u2248 81).",
+  "restaurant": {
+    "id": 1,
+    "amenity": "restaurant",
+    "cuisine": "mexican",
+    "osm_gf": null,
+    "brand_wikidata": null
+  },
+  "facts": {
+    "dedicated_gf": {
+      "value": "unknown",
+      "evidence": []
+    },
+    "gf_labeling": {
+      "value": "clear_marks",
+      "evidence": [
+        {
+          "kind": "quote",
+          "doc_id": "1",
+          "url": "https://example.com/menu",
+          "span": "gf_labeling: clear_marks",
+          "quote_match": "exact",
+          "observed_at": "2026-11-01T00:00:00Z",
+          "scope": "brand"
+        }
+      ]
+    },
+    "gf_options": {
+      "value": "ample",
+      "evidence": [
+        {
+          "kind": "quote",
+          "doc_id": "1",
+          "url": "https://example.com/menu",
+          "span": "gf_options: ample",
+          "quote_match": "exact",
+          "observed_at": "2026-11-01T00:00:00Z",
+          "scope": "brand"
+        }
+      ]
+    },
+    "dedicated_fryer": {
+      "value": "yes",
+      "evidence": [
+        {
+          "kind": "quote",
+          "doc_id": "1",
+          "url": "https://example.com/menu",
+          "span": "dedicated_fryer: yes",
+          "quote_match": "exact",
+          "observed_at": "2026-11-01T00:00:00Z",
+          "scope": "brand"
+        }
+      ]
+    },
+    "separate_grill": {
+      "value": "unknown",
+      "evidence": []
+    },
+    "separate_pasta_water": {
+      "value": "unknown",
+      "evidence": []
+    },
+    "separate_toaster_or_oven": {
+      "value": "unknown",
+      "evidence": []
+    },
+    "separate_prep_area": {
+      "value": "unknown",
+      "evidence": []
+    },
+    "cross_contact": {
+      "value": "acknowledged",
+      "evidence": [
+        {
+          "kind": "quote",
+          "doc_id": "1",
+          "url": "https://example.com/menu",
+          "span": "cross_contact: acknowledged",
+          "quote_match": "exact",
+          "observed_at": "2026-11-01T00:00:00Z",
+          "scope": "brand"
+        }
+      ]
+    },
+    "certification": {
+      "value": "unknown",
+      "evidence": []
+    },
+    "flour_heavy_kitchen": {
+      "value": "unknown",
+      "evidence": []
+    },
+    "menu_complete": true,
+    "short_summary": ""
+  },
+  "facts_meta": {
+    "extracted_at": "2026-11-01T00:00:00Z",
+    "truncated": false,
+    "docs": []
+  },
+  "osm_fallback": {},
+  "dishes": [],
+  "community": null,
+  "profile": "strict",
+  "today": "2026-12-02"
+}

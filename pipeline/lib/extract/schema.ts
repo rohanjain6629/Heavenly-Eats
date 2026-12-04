@@ -6,13 +6,14 @@ import type { FactKey } from "@/lib/scoring/types";
 import { COOKING_METHODS, DISH_CATEGORIES } from "@/lib/taxonomy";
 
 export const TOOL_NAME = "record_gf_facts";
-export const PROMPT_VERSION = "extract.v2";
+export const PROMPT_VERSION = "extract.v3";
 
 // gf_options is computed in code from the dishes, so the model never reports it.
 export const LLM_FACT_VALUES = {
   dedicated_gf: ["yes", "no"],
   gf_labeling: ["dedicated_menu", "clear_marks", "partial", "none"],
   dedicated_fryer: ["yes", "no_fryer", "shared"],
+  separate_grill: ["yes", "no"],
   separate_pasta_water: ["yes", "no"],
   separate_toaster_or_oven: ["yes", "no"],
   separate_prep_area: ["yes", "no"],

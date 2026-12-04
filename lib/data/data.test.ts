@@ -6,7 +6,7 @@ import { getRegion } from "@/lib/regions";
 import type { Evidence, ExtractedFacts, Fact } from "@/lib/scoring/types";
 import { runScore } from "../../pipeline/04-score";
 import { ListParams, MapParams } from "./params";
-import { coverageCounts, getRestaurant, listRestaurants, mapPoints } from "./queries";
+import { getRestaurant, listRestaurants, mapPoints, regionCounts } from "./queries";
 import { osmFallback } from "./scoreInput";
 
 const now = "2026-12-02T00:00:00Z";
@@ -20,6 +20,7 @@ function facts(over: Partial<Record<keyof ExtractedFacts, unknown>>): ExtractedF
     gf_labeling: unknown,
     gf_options: unknown,
     dedicated_fryer: unknown,
+    separate_grill: unknown,
     separate_pasta_water: unknown,
     separate_toaster_or_oven: unknown,
     separate_prep_area: unknown,
@@ -71,44 +72,69 @@ describe("OSM fallback", () => {
 });
 
 describe("04-score + queries", () => {
-  it("writes pending scores once per output, with coverage and no numbers", async () => {
+  // chez: clear marks + dedicated fryer + in-house dough, cuisine unknown (prior 50) → 79.35 − 3 → 76.
+  // thin: only a "cannot guarantee" disclaimer (2/10) → 36. osm-only: OSM "only" tag (w 0.5) gets no
+  // dedicated-GF floor → 50. nothing / far: no facts → 50.
+  it("writes formula v1 scores once per output, with coverage and labels", async () => {
     const db = await seed();
     const first = await runScore(db, berkeley, { now: new Date(now), log: () => {} });
-    expect(first.inserted).toBe(6 * 3);
+    expect(first.inserted).toBe(6);
     expect(first.counts).toEqual({ evidence: 1, thin: 2, no_evidence: 3 });
+    expect(first.labels).toEqual({ "Extra caution": 1, "Not recommended": 5 });
     expect((await runScore(db, berkeley, { now: new Date(now), log: () => {} })).inserted).toBe(0);
     const rows = await db.select().from(scores);
-    expect(rows.every((s) => s.score === null && s.label === null && s.formulaVersion === "pending")).toBe(true);
+    expect(rows.every((s) => s.formulaVersion === "v1" && s.profile === "strict" && Number.isInteger(s.score))).toBe(true);
   });
 
-  it("lists food places by coverage, then verified facts, then name, with chips", async () => {
+  it("lists food places by score, then confidence, then name, with chips", async () => {
     const db = await seed();
     await runScore(db, berkeley, { now: new Date(now), log: () => {} });
     const { items, total } = await listRestaurants(db, { region: "berkeley-ca" });
     expect(total).toBe(5); // the pub is hidden by default
-    expect(items.map((i) => i.slug)).toEqual(["chez", "osm-only", "thin", "nothing", "far"]);
-    expect(items[0].chips).toEqual(["GF items marked", "Dedicated fryer", "3 verified facts"]);
-    expect(items[1].chips).toContain("100% GF");
+    expect(items.map((i) => [i.slug, i.score])).toEqual([
+      ["chez", 76],
+      ["nothing", 50],
+      ["far", 50],
+      ["osm-only", 50],
+      ["thin", 36],
+    ]);
+    expect(items[0]).toMatchObject({ label: "Extra caution", chips: ["GF items marked", "Dedicated fryer", "3 verified facts"] });
+    expect(items.find((i) => i.slug === "osm-only")?.chips).toContain("100% GF");
     expect((await listRestaurants(db, { region: "berkeley-ca", includeBars: true })).total).toBe(6);
     expect((await listRestaurants(db, { region: "berkeley-ca", q: "chez" })).items.map((i) => i.slug)).toEqual(["chez"]);
     expect((await listRestaurants(db, { region: "berkeley-ca", chip: "Dedicated fryer" })).total).toBe(1);
-    expect((await listRestaurants(db, { region: "berkeley-ca", coverage: "thin" })).total).toBe(2); // one fact each
-    expect(await coverageCounts(db, "berkeley-ca")).toEqual({ evidence: 1, thin: 2, no_evidence: 2, total: 5 });
+    expect((await listRestaurants(db, { region: "berkeley-ca", minScore: 60 })).items.map((i) => i.slug)).toEqual(["chez"]);
+    expect((await listRestaurants(db, { region: "berkeley-ca", label: "Not recommended" })).total).toBe(4);
+    expect(await regionCounts(db, "berkeley-ca")).toEqual({
+      total: 5,
+      coverage: { evidence: 1, thin: 2, no_evidence: 2 },
+      labels: { "Extra caution": 1, "Not recommended": 2 },
+    });
   });
 
-  it("returns map points inside the bbox only", async () => {
+  it("finds places by dish name, at every score", async () => {
     const db = await seed();
     await runScore(db, berkeley, { now: new Date(now), log: () => {} });
-    const pts = await mapPoints(db, "berkeley-ca", { swLat: 37.84, swLng: -122.33, neLat: 37.91, neLng: -122.23 });
-    expect(pts.map((p) => p.slug).sort()).toEqual(["chez", "nothing", "osm-only", "thin"]);
-    expect(pts.find((p) => p.slug === "chez")).toMatchObject({ coverage: "evidence", label: null });
+    const { items } = await listRestaurants(db, { region: "berkeley-ca", q: "margherita" });
+    expect(items.map((i) => [i.slug, i.matchedDishes])).toEqual([["chez", ["Margherita Pizza"]]]);
   });
 
-  it("builds the restaurant detail: facts, pathways, dish risks, docs and crawl status", async () => {
+  it("returns map points inside the bbox, 80+ by default, with the count in view", async () => {
+    const db = await seed();
+    await runScore(db, berkeley, { now: new Date(now), log: () => {} });
+    const box = { swLat: 37.84, swLng: -122.33, neLat: 37.91, neLng: -122.23 };
+    expect(await mapPoints(db, "berkeley-ca", box)).toEqual({ points: [], inView: 4 });
+    const all = await mapPoints(db, "berkeley-ca", box, 0);
+    expect(all.points.map((p) => p.slug).sort()).toEqual(["chez", "nothing", "osm-only", "thin"]);
+    expect(all.points.find((p) => p.slug === "chez")).toMatchObject({ score: 76, label: "Extra caution", coverage: "evidence" });
+  });
+
+  it("builds the restaurant detail: score, caps, pathways, dish risks, docs and crawl status", async () => {
     const db = await seed();
     await runScore(db, berkeley, { now: new Date(now), log: () => {} });
     const d = (await getRestaurant(db, "chez"))!;
-    expect(d.score).toMatchObject({ coverage: "evidence", score: null, label: null });
+    expect(d.score).toMatchObject({ coverage: "evidence", score: 76, label: "Extra caution", caps: ["minus_3_in_house_dough"] });
+    expect(d.score!.tags).toEqual(["no_user_backed_data"]);
     expect(d.score!.breakdown.find((b) => b.factor === "dedicated_fryer")?.evidence[0].span).toBe("dedicated fryer");
     expect(d.score!.pathways.find((p) => p.pathway === "airborne_flour")?.status).toBe("confirmed");
     expect(d.dishes[0].risk?.tier).toBe("contains_gluten");
@@ -117,7 +143,7 @@ describe("04-score + queries", () => {
     expect(d.osmUrl).toBe("https://www.openstreetmap.org/node/1");
 
     const blocked = (await getRestaurant(db, "nothing"))!;
-    expect(blocked.score?.coverage).toBe("no_evidence");
+    expect(blocked.score).toMatchObject({ coverage: "no_evidence", score: 50, tags: ["no_evidence", "no_user_backed_data"] });
     expect(blocked.crawl?.text).toMatch(/blocks automated access/);
     expect(await getRestaurant(db, "missing")).toBeNull();
   });

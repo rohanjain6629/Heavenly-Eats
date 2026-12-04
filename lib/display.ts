@@ -1,5 +1,6 @@
-// Plain-English wording and colors for the UI (§8). Label colors are placeholders until §6.3.
-import type { Coverage, DishTier, PathwayStatusValue } from "@/lib/scoring/types";
+// Plain-English wording and colors for the UI (§8). Label colors come from formula v1 (§6.5).
+import { CAP, LABEL_BANDS } from "@/lib/scoring/constants";
+import type { Coverage, DishTier, Label, PathwayStatusValue, ScoreTag } from "@/lib/scoring/types";
 import type { Pathway } from "@/lib/taxonomy";
 
 export const COVERAGE_COLOR: Record<Coverage, string> = { evidence: "#2F6B45", thin: "#B7791F", no_evidence: "#9CA3AF" };
@@ -9,14 +10,22 @@ export const COVERAGE_TEXT: Record<Coverage, string> = {
   no_evidence: "Not enough data",
 };
 
-export const LABEL_COLOR: Record<string, string> = {
-  Excellent: "#2F6B45",
-  "Great Option": "#4A7C59",
-  Good: "#7A8F3A",
-  "Ask Questions": "#B7791F",
-  Limited: "#C05621",
-  "High Risk": "#B42318",
-  Pending: "#6B7280",
+export const LABEL_COLOR = Object.fromEntries(LABEL_BANDS.map((b) => [b.label, b.color])) as Record<Label, string>;
+export const UNVERIFIED_COLOR = "#8A8F8A";
+export const UNVERIFIED_TEXT = "Unverified: cuisine estimate only";
+
+export const TAG_TEXT: Record<ScoreTag, string> = {
+  no_evidence: UNVERIFIED_TEXT,
+  no_user_backed_data: "No diner reports yet",
+  brand_level_info: "Chain-wide info",
+  truncated_input: "Some pages not read",
+};
+
+export const CAP_TEXT: Record<string, string> = {
+  [CAP.dedicatedFloor]: "Raised to 92: the restaurant says it is a 100% gluten-free kitchen.",
+  [CAP.notDedicated]: "Capped at 89: only 100% gluten-free kitchens can score 90 or more.",
+  [CAP.noClearLabeling]: "Capped at 79: no clear gluten-free labeling or allergen chart.",
+  [CAP.inHouseDough]: "−3: they make dough or bread on site, so there may be flour in the air.",
 };
 
 export const FACT_TEXT: Record<string, { name: string; values: Record<string, string> }> = {
@@ -32,6 +41,7 @@ export const FACT_TEXT: Record<string, { name: string; values: Record<string, st
   },
   gf_options: { name: "Gluten-free options", values: { ample: "Many (8+)", some: "Some (3–7)", few: "A few (1–2)", none: "None found on a full menu" } },
   dedicated_fryer: { name: "Fryer", values: { yes: "Dedicated gluten-free fryer", shared: "Shared fryer", no_fryer: "No fried food on the menu" } },
+  separate_grill: { name: "Grill / griddle", values: { yes: "Separate gluten-free grill or pan", no: "Shared grill or griddle" } },
   separate_pasta_water: { name: "Gluten-free pasta water", values: { yes: "Cooked in separate water", no: "Shared pasta water" } },
   separate_toaster_or_oven: { name: "Toaster / oven", values: { yes: "Separate for gluten-free", no: "Shared" } },
   separate_prep_area: { name: "Prep area", values: { yes: "Separate gluten-free prep area", no: "Shared prep area" } },
@@ -84,11 +94,18 @@ export const STATUS_ICON: Record<PathwayStatusValue, { icon: string; text: strin
 };
 
 export const TIER_TEXT: Record<DishTier, string> = {
-  lower: "Lower risk",
-  ask_first: "Ask first",
-  avoid: "Avoid",
+  minimal: "Minimal caution",
+  standard: "Standard caution",
+  high: "High caution",
+  unknown: "Not enough information",
   contains_gluten: "Contains gluten as listed",
-  unknown: "Risk not rated yet",
+};
+export const TIER_COLOR: Record<DishTier, string> = {
+  minimal: "#2F6B45",
+  standard: "#4A7C59",
+  high: "#C05621",
+  unknown: "#6B7280",
+  contains_gluten: "#B42318",
 };
 
 export const AMENITY_TEXT: Record<string, string> = {
