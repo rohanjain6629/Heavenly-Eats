@@ -19,6 +19,22 @@ export const SUPPORT_CHECK: Partial<Record<FactKey, { keyTerms: string[]; positi
   dedicated_gf: { keyTerms: ["gluten", "dedicated", "celiac", "coeliac"], positiveValues: ["yes"] },
 };
 
+// Topic check: a grill fact (any value) needs a verified span that names a grill, griddle, flattop or pan.
+// Catches general warnings ("prep and cooking surfaces are not dairy-free") read as grill facts.
+export const TOPIC_CHECK: Partial<Record<FactKey, string[]>> = {
+  separate_grill: ["grill", "grills", "griddle", "griddles", "flattop", "flat top", "pan", "pans", "grilled"],
+};
+
+// True when the fact's verified spans never mention its topic → caller sets unknown + off_topic_quote.
+export function offTopic(key: FactKey, spans: readonly string[]): boolean {
+  const terms = TOPIC_CHECK[key];
+  if (!terms) return false;
+  return !spans.some((s) => {
+    const text = ` ${canonicalize(s)} `;
+    return terms.some((t) => text.includes(` ${t} `));
+  });
+}
+
 export function hasNegationNear(span: string, keyTerms: readonly string[], window = NEGATION_WINDOW): boolean {
   const tokens = canonicalize(span)
     .replace(/\b(isn|can) t\b/g, "$1t")

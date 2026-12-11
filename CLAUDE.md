@@ -350,7 +350,7 @@ Both functions are pure: no DB, no `Date.now()`.
 | Fact | Values → points | Max |
 |---|---|---|
 | `gf_labeling` | dedicated_menu 25 · clear_marks 20 · partial 15 · none 0 | 25 |
-| `gf_options` | ample 15 · some 10 · few 8 · none 0 | 15 |
+| `gf_options` | ample 15 · some 10 · few 9 · none 0 | 15 |
 | `dedicated_fryer` | yes 15 · no_fryer 15 · shared 0 | 15 |
 | `separate_grill` | yes 12 · no 0 | 12 |
 | `cross_contact` | explicit_protocol 10 · acknowledged 6 · disclaimer_only 2 | 10 |
@@ -421,7 +421,7 @@ Build a hand-written `ScoreInput` for each, from the facts listed (all evidence 
 | `chipotle` (brand scope, w = 0.81) | cuisine mexican; gf_labeling=clear_marks (allergen chart); gf_options=ample; dedicated_fryer=yes; cross_contact=acknowledged | 80–89, Standard caution | 81 |
 | `five-tacos` | cuisine mexican; gf_labeling=clear_marks; gf_options=some | 65–79, Extra caution | 71 |
 | `mia-francesca` | cuisine italian; gf_labeling=clear_marks; gf_options=some | 65–79, Extra caution | 67 |
-| `jin-28` | cuisine japanese; gf_labeling=partial; gf_options=few | 51–64, High caution | 56 |
+| `jin-28` | cuisine japanese; gf_labeling=partial; gf_options=few | 51–64, High caution | 58 |
 | `kung-fu-malatang` | cuisine hotpot; no facts | ≤50, tag `no_evidence`, coverage `no_evidence` | 40 |
 | `kimchi-garden` | cuisine korean; no facts | ≤50, tag `no_evidence` | 40 |
 | `shared-fryer-dish` | gf_labeling=clear_marks; dedicated_fryer=shared; dish "GF fries" (fried, labeled) | dish tier `high` | — |
@@ -437,7 +437,7 @@ Restaurant-only additive formula: labeling 20, options 15, fryer 12, cross-conta
 
 ## 7. API routes (read-only in the prototype)
 - `GET /api/restaurants?region=&q=&label=&min_score=&coverage=&cuisine=&limit=&offset=`. zod-validated, `limit` ≤100. `q` matches restaurant names **and dish names** (dish search returns places at every score).
-- `GET /api/map?region=&swLat=&swLng=&neLat=&neLng=&min_score=`. bbox span ≤0.5°, ≤2000 results, returns `{slug,name,lat,lng,score,label,coverage,cuisine}`. `min_score` defaults to 80.
+- `GET /api/map?region=&swLat=&swLng=&neLat=&neLng=&min_score=`. bbox span ≤0.5°, ≤2000 results, returns `{slug,name,lat,lng,score,label,coverage,cuisine}`. `min_score` defaults to 65.
 - `GET /api/restaurants/[slug]` → restaurant + latest score + breakdown + dishes with dish risks + docs (URL, role, date) + crawl status.
 - Every route sets `dynamic = "force-dynamic"`.
 
@@ -446,7 +446,7 @@ Restaurant-only additive formula: labeling 20, options 15, fryer 12, cross-conta
 ## 8. Pages
 
 - **Sort order:** score desc, then confidence, then name.
-- **Map:** colored by label. **Shows only score ≥80 by default** (confirmed by Rohan, 2026-12-03), with a visible **"Show all"** toggle and a count ("Showing 23 of 540: places below 80 hidden").
+- **Map:** colored by label. **Shows only score ≥65 by default** (Rohan, 2026-12-11; was 80, but no Berkeley place scores 80+ yet), with a visible **"Show all"** toggle and a count ("Showing 23 of 540: places below 65 hidden").
 - **Filters (founder's #1 pain point):** label/min score, cuisine, distance from a point, and dish search, combinable on both list and map.
 - **Chips:** "GF menu", "Dedicated fryer", "Separate grill", "100% GF", "4 verified facts".
 
@@ -477,7 +477,7 @@ Pages:
 - **M3, Crawl:** ✅ With `MAX_RESTAURANTS=60`, the status histogram prints; `rendered_ok` appears for at least one JS site; social/aggregator sites are never fetched; a second run shows cache hits/304s; a `website_mismatch` is detected on a fixture.
 - **M4, Extract:** ✅ Extractions and dishes are stored (prompt `extract.v2`, incl. `separate_grill`); the quote-failure rate per field is printed; `pnpm spotcheck` writes `spotcheck.md` covering 5 restaurants × every non-unknown field (value, matched span, link) with blank ✅/❌ boxes **for Rohan to fill in**. Claude Code does not mark them itself.
 - **M5, Risk model:** implement §6 formula v1. ✅ All §6.8 golden, rank-order and monotonicity tests pass; every output has a score, label and confidence; `caps_applied` explains every capped score; unit tests cover the recency multiplier at a = 0.5, 1.5, 3 and 20 years (floor 0.25), each gate, and the pathway union for multi-method dishes. If a golden test can't pass without changing a §6 constant, **stop and ask Rohan**.
-- **M6, UI:** ✅ every §8 page works on real data; the map defaults to ≥80 with a working "Show all"; filters combine; dish search finds below-80 places; every fact shows a matched span and a working link; "Questions to ask your server" appears; no page uses the word "safe".
+- **M6, UI:** ✅ every §8 page works on real data; the map defaults to ≥65 with a working "Show all"; filters combine; dish search finds below-80 places; every fact shows a matched span and a working link; "Questions to ask your server" appears; no page uses the word "safe".
 - **M7, Hardening:** lint and tests clean; README 5-command quickstart that works offline using the seed DB in `/test/fixtures` (no API key needed to view the UI); licenses noted (code MIT; derived data ODbL; Overture attribution).
 
 ---
@@ -514,3 +514,4 @@ Also later:
 - Geofabrik extracts + osmium instead of Overpass for large regions
 - an ODbL export (`pnpm export:odbl`, quote text excluded)
 - calibrating constants against outcome data
+- **Re-orient the score scale** (Rohan, 2026-12-11; idea only, don't implement yet): most places may read lower than they should, since 0 should mean "never eat here". Consider a 0–10 scale or re-anchoring the bottom.

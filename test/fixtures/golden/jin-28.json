@@ -1,5 +1,5 @@
 {
-  "_note": "Spec v4 \u00a76.8. Expect 51\u201364, High caution (v1 \u2248 56).",
+  "_note": "Spec v4 \u00a76.8. Expect 51\u201364, High caution (v1 \u2248 58 with few = 9).",
   "restaurant": {
     "id": 1,
     "amenity": "restaurant",

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { canonicalize, canonicalizeWithMap, originalSpan } from "./canonicalize";
-import { hasNegationNear, negationConflict } from "./negation";
+import { hasNegationNear, negationConflict, offTopic } from "./negation";
 import { tokenSetSimilarity, verifyQuote } from "./verifyQuote";
 
 describe("canonicalize", () => {
@@ -110,5 +110,22 @@ describe("negation support check", () => {
     expect(hasNegationNear("no substitutions please and thank you very much we use a dedicated fryer", ["fryer"])).toBe(
       false,
     );
+  });
+});
+
+describe("topic check (validation failure: Zachary's, 2026-12)", () => {
+  it("rejects a grill fact whose quote is a general surface warning", () => {
+    // Real misread: this line about dairy and meat was extracted as separate_grill = no.
+    expect(offTopic("separate_grill", ["Prep and cooking surfaces are not dairy-free or meat-free"])).toBe(true);
+  });
+
+  it("accepts a quote that names a grill, griddle or pan", () => {
+    expect(offTopic("separate_grill", ["GF burgers are cooked on a shared griddle"])).toBe(false);
+    expect(offTopic("separate_grill", ["cooked in a separate pan"])).toBe(false);
+    expect(offTopic("separate_grill", ["pancakes made fresh"])).toBe(true);
+  });
+
+  it("only applies to facts with a topic list", () => {
+    expect(offTopic("cross_contact", ["Prep and cooking surfaces are not dairy-free or meat-free"])).toBe(false);
   });
 });

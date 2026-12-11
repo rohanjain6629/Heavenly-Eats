@@ -19,7 +19,7 @@ export const DEFAULT_CUISINE_PRIOR = 50;
 // §6.3 step 2: points e for each value, out of max m. Values not listed (and unknown) score nothing.
 export const FACT_POINTS = {
   gf_labeling: { max: 25, points: { dedicated_menu: 25, clear_marks: 20, partial: 15, none: 0 } },
-  gf_options: { max: 15, points: { ample: 15, some: 10, few: 8, none: 0 } },
+  gf_options: { max: 15, points: { ample: 15, some: 10, few: 9, none: 0 } },
   dedicated_fryer: { max: 15, points: { yes: 15, no_fryer: 15, shared: 0 } },
   separate_grill: { max: 12, points: { yes: 12, no: 0 } },
   cross_contact: { max: 10, points: { explicit_protocol: 10, acknowledged: 6, disclaimer_only: 2 } },

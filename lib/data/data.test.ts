@@ -119,11 +119,12 @@ describe("04-score + queries", () => {
     expect(items.map((i) => [i.slug, i.matchedDishes])).toEqual([["chez", ["Margherita Pizza"]]]);
   });
 
-  it("returns map points inside the bbox, 80+ by default, with the count in view", async () => {
+  it("returns map points inside the bbox, 65+ by default, with the count in view", async () => {
     const db = await seed();
     await runScore(db, berkeley, { now: new Date(now), log: () => {} });
     const box = { swLat: 37.84, swLng: -122.33, neLat: 37.91, neLng: -122.23 };
-    expect(await mapPoints(db, "berkeley-ca", box)).toEqual({ points: [], inView: 4 });
+    const def = await mapPoints(db, "berkeley-ca", box);
+    expect([def.points.map((p) => p.slug), def.inView]).toEqual([["chez"], 4]);
     const all = await mapPoints(db, "berkeley-ca", box, 0);
     expect(all.points.map((p) => p.slug).sort()).toEqual(["chez", "nothing", "osm-only", "thin"]);
     expect(all.points.find((p) => p.slug === "chez")).toMatchObject({ score: 76, label: "Extra caution", coverage: "evidence" });

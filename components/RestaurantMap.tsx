@@ -1,13 +1,13 @@
 "use client";
 // MapLibre map (§8): clustered GeoJSON points colored by label, refetched on a debounced moveend.
-// Shows only places scoring 80+ until "Show all" is on, with a count of what's hidden.
+// Shows only places scoring 65+ until "Show all" is on, with a count of what's hidden.
 import { useEffect, useRef, useState } from "react";
 import * as maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { LABEL_COLOR, UNVERIFIED_COLOR } from "@/lib/display";
 import type { MapPoint } from "@/lib/data/queries";
 
-const MIN_SCORE_DEFAULT = 80;
+const MIN_SCORE_DEFAULT = 65;
 
 const STYLE_URL = "https://tiles.openfreemap.org/styles/positron";
 // Served from public/ (scripts/copy-map-worker.mjs); the default URL breaks under the bundler.

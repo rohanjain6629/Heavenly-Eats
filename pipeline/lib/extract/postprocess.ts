@@ -3,7 +3,7 @@
 // Evidence spans are always cut from the stored doc text, never taken from the model's strings.
 import { createHash } from "node:crypto";
 import type { Dish, Evidence, ExtractedFacts, Fact, FactKey } from "@/lib/scoring/types";
-import { canonicalize, negationConflict, verifyQuote, type QuoteResult, type VerifyDoc } from "@/lib/text";
+import { canonicalize, negationConflict, offTopic, verifyQuote, type QuoteResult, type VerifyDoc } from "@/lib/text";
 import { MAX_DOC_CHARS } from "../crawl/clean";
 import type { LabeledDoc } from "./input";
 import { clampQuotes, LLM_FACT_KEYS, MAX_DISHES, type LlmFact, type LlmFactKey, type LlmOutput } from "./schema";
@@ -104,6 +104,10 @@ export function postprocess(out: LlmOutput, seen: readonly LabeledDoc[], restaur
     if (key === "dedicated_gf" && f.value === "yes" && !ok.some((e) => DEDICATED_GF_ROLES.has(roleOf(e) ?? ""))) {
       downgraded.push(`${key}=yes: not stated on a menu, about or allergen page`);
       return { value: "unknown", evidence };
+    }
+    if (offTopic(key as FactKey, ok.map((e) => e.span ?? ""))) {
+      downgraded.push(`${key}=${f.value}: quote doesn't mention the topic`);
+      return { value: "unknown", evidence, flags: ["off_topic_quote"] };
     }
     if (negationConflict(key as FactKey, f.value, ok.map((e) => e.span ?? ""))) {
       downgraded.push(`${key}=${f.value}: negation near the key term`);

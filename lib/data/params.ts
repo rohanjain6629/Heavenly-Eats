@@ -30,7 +30,7 @@ export const MapParams = z
     swLng: z.coerce.number().min(-180).max(180),
     neLat: z.coerce.number().min(-90).max(90),
     neLng: z.coerce.number().min(-180).max(180),
-    min_score: z.coerce.number().int().min(0).max(100).default(80),
+    min_score: z.coerce.number().int().min(0).max(100).default(65),
   })
   .refine((b) => b.neLat >= b.swLat && b.neLng >= b.swLng, { message: "bbox corners are swapped" })
   .refine((b) => b.neLat - b.swLat <= MAX_MAP_SPAN_DEG && b.neLng - b.swLng <= MAX_MAP_SPAN_DEG, {

@@ -6,7 +6,7 @@ import type { FactKey } from "@/lib/scoring/types";
 import { COOKING_METHODS, DISH_CATEGORIES } from "@/lib/taxonomy";
 
 export const TOOL_NAME = "record_gf_facts";
-export const PROMPT_VERSION = "extract.v3";
+export const PROMPT_VERSION = "extract.v4";
 
 // gf_options is computed in code from the dishes, so the model never reports it.
 export const LLM_FACT_VALUES = {

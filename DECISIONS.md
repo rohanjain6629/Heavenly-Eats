@@ -2,6 +2,26 @@
 
 Choices not covered by CLAUDE.md, or changes to it. Newest first.
 
+## 2026-12-11 · Founder answers to the M5 questions
+
+- **`gf_options = few` is worth 9, not 8** (Rohan). Fixes the monotonicity conflict: a Mexican place with `few` alone
+  now goes 55 → 58 instead of 54. `few` is back in the monotonicity test for every cuisine. Side effect: the `jin-28`
+  golden goes 56 → 58 (still 51–64, High caution); the spec table is updated.
+- **Map default is 65+ for now** (was 80). No Berkeley place scores 80+ yet (top: Cha Ya, 79), so the 80+ map was empty.
+- **No-evidence places keep the spec's display:** score + label + grey "Unverified: cuisine estimate only" badge.
+- **Validation failure, Zachary's:** `separate_grill = no` was extracted from "Prep and cooking surfaces are not
+  dairy-free or meat-free", which names no grill and is about dairy and meat. Two fixes:
+  - Prompt **`extract.v4`**: a grill fact's quote must name a grill, griddle, flattop or pan; general surface/equipment
+    warnings go to `cross_contact` / `separate_prep_area` instead.
+  - Code check `offTopic()` (`lib/text/negation.ts`): a `separate_grill` fact (any value) with no verified span naming a
+    grill term is downgraded to unknown and flagged `off_topic_quote`. The Zachary's quote is a regression test.
+  - Live data still holds the v3 extraction until Berkeley is re-extracted with v4 (asked Rohan first: dry-run upper
+    estimate $0.94; the last full run actually cost $0.12).
+- **Idea, not implemented (Rohan):** most places may read lower than they should, since a 0 should mean "never eat
+  here". Consider re-orienting the scale (e.g. 0–10, or re-anchoring what the bottom means). Revisit before launch;
+  it would be a `formula_version` bump with new golden values.
+- **Still open:** how to get info on places with no website (Rohan deciding; see OPEN ISSUES).
+
 ## 2026-12-04 · M5 risk model (formula v1, spec v4)
 
 Spec v4 (`CLAUDE(formualspecs).md`, from Rohan's interview) replaced CLAUDE.md on 2026-12-03: §6 is FINAL and the

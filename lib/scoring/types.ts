@@ -17,7 +17,7 @@ export interface Evidence {
 export interface Fact<T extends string> {
   value: T | "unknown";
   evidence: Evidence[];
-  flags?: ("negation_conflict" | "truncated_input")[];
+  flags?: ("negation_conflict" | "off_topic_quote" | "truncated_input")[];
 }
 
 export interface ExtractedFacts {
@@ -25,7 +25,7 @@ export interface ExtractedFacts {
   gf_labeling: Fact<"dedicated_menu" | "clear_marks" | "partial" | "none">;
   gf_options: Fact<"ample" | "some" | "few" | "none">; // computed in code (§4.3)
   dedicated_fryer: Fact<"yes" | "no_fryer" | "shared">;
-  separate_grill: Fact<"yes" | "no">; // separate GF grill/griddle or a separate pan (extract.v3)
+  separate_grill: Fact<"yes" | "no">; // separate GF grill/griddle or a separate pan (extract.v3+)
   separate_pasta_water: Fact<"yes" | "no">;
   separate_toaster_or_oven: Fact<"yes" | "no">;
   separate_prep_area: Fact<"yes" | "no">;

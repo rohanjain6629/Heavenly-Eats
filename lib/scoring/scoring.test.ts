@@ -122,7 +122,7 @@ describe("formula v1: golden tests (§6.8)", () => {
   });
 
   it("matches the spec's hand-computed v1 values", () => {
-    const expected = { mariposa: 92, chipotle: 81, "five-tacos": 71, "mia-francesca": 67, "jin-28": 56, "kung-fu-malatang": 40, "kimchi-garden": 40 };
+    const expected = { mariposa: 92, chipotle: 81, "five-tacos": 71, "mia-francesca": 67, "jin-28": 58, "kung-fu-malatang": 40, "kimchi-garden": 40 };
     for (const [name, v] of Object.entries(expected)) expect([name, g(name).score]).toEqual([name, v]);
   });
 
@@ -150,6 +150,7 @@ describe("monotonicity (§6.8)", () => {
     ["gf_labeling", "partial"],
     ["gf_labeling", "clear_marks"],
     ["gf_labeling", "dedicated_menu"],
+    ["gf_options", "few"],
     ["gf_options", "some"],
     ["gf_options", "ample"],
     ["dedicated_fryer", "yes"],
@@ -166,12 +167,12 @@ describe("monotonicity (§6.8)", () => {
     });
   }
 
-  it("KNOWN CONFLICT (asked Rohan): 'few' alone lowers a Mexican place, since 8/15 = 53 < the prior of 55", () => {
+  it("'few' alone keeps a Mexican place at or above its prior (few = 9, Rohan 2026-12-11; was 8 → 55 dropped to 54)", () => {
     const mex = { id: 1, amenity: "restaurant", cuisine: "mexican", osm_gf: null, brand_wikidata: null };
     const base = score(input({ restaurant: mex })).score;
     const few = score(input({ restaurant: mex, facts: facts({ gf_options: known("few") }) })).score;
     expect(base).toBe(55);
-    expect(few).toBe(54);
+    expect(few).toBe(58);
   });
 });
 

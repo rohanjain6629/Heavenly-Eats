@@ -176,7 +176,7 @@ export interface MapPoint {
 }
 
 export const MAX_MAP_POINTS = 2000;
-export const MAP_DEFAULT_MIN_SCORE = 80;
+export const MAP_DEFAULT_MIN_SCORE = 65;
 
 export async function mapPoints(
   db: Db,
