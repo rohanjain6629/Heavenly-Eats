@@ -2,6 +2,14 @@
 
 Choices not covered by CLAUDE.md, or changes to it. Newest first.
 
+## 2026-12-12 · "Not yet rated" for no-evidence places
+
+Rohan: places with no evidence show **"Not yet rated"** and a grey "est. N" instead of a caution label (replaces the
+§6.5 label + "Unverified" badge rule; the stored label is unchanged). Home page counts list them separately. The
+full Berkeley crawl was resumed (free; no API calls). A plain-English explainer of the formula, the 80+ analysis
+and a draft of new caution tiers (Least / Less / Caution / Extra / High / Extreme / Not yet rated) is in Rohan's
+"How the Open GF Score is calculated" doc; tier names and cut-offs await his decision.
+
 ## 2026-12-11 · Founder answers to the M5 questions
 
 - **`gf_options = few` is worth 9, not 8** (Rohan). Fixes the monotonicity conflict: a Mexican place with `few` alone

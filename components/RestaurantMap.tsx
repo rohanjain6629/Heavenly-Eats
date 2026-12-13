@@ -4,7 +4,7 @@
 import { useEffect, useRef, useState } from "react";
 import * as maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
-import { LABEL_COLOR, UNVERIFIED_COLOR } from "@/lib/display";
+import { LABEL_COLOR, UNRATED_LABEL, UNVERIFIED_COLOR } from "@/lib/display";
 import type { MapPoint } from "@/lib/data/queries";
 
 const MIN_SCORE_DEFAULT = 65;
@@ -81,7 +81,7 @@ export default function RestaurantMap({ region, bbox }: { region: string; bbox: 
               name: p.name,
               score: p.score ?? 0,
               color: p.coverage === "no_evidence" || !p.label ? UNVERIFIED_COLOR : LABEL_COLOR[p.label],
-              caption: p.coverage === "no_evidence" ? `Unverified estimate · ${p.score}` : `${p.score} · ${p.label}`,
+              caption: p.coverage === "no_evidence" ? `${UNRATED_LABEL} · est. ${p.score}` : `${p.score} · ${p.label}`,
             },
           })),
         });

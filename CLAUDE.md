@@ -396,7 +396,7 @@ Let `W = Σ w·r·m` and `E = Σ w·r·e` over known facts. `raw = 100·E/W` (if
 - `coverage`: `no_evidence` = no known facts; `thin` = 1–2 known facts; `evidence` = ≥3.
 - `confidence`: `high` if `W ≥ 40` and ≥4 known facts; `medium` if `W ≥ 20`; else `low`.
 - `tags`: `no_evidence` when coverage is `no_evidence`; `no_user_backed_data` always while `community` is null; `brand_level_info` if any used evidence has scope `brand`; `truncated_input` if extraction was truncated.
-- **UI rule:** when coverage is `no_evidence`, show the score with a grey "Unverified: cuisine estimate only" badge next to the label, never the label alone.
+- **UI rule (Rohan, 2026-12-12):** when coverage is `no_evidence`, show **"Not yet rated"** instead of the caution label, with the score in grey as "est. N" and a "Cuisine estimate only" note. The stored label is unchanged.
 
 ### 6.6 Dish tiers
 Pathway statuses come from `PATHWAY_EFFECTS` (`conflicting` when sources disagree). For each dish:

@@ -1,6 +1,6 @@
 // Small shared UI pieces. Server components (no client state).
 import type { ReactNode } from "react";
-import { COVERAGE_COLOR, COVERAGE_TEXT, LABEL_COLOR, monthYear, STATUS_ICON, UNVERIFIED_COLOR, UNVERIFIED_TEXT } from "@/lib/display";
+import { COVERAGE_COLOR, COVERAGE_TEXT, LABEL_COLOR, monthYear, STATUS_ICON, UNRATED_LABEL, UNVERIFIED_COLOR, UNVERIFIED_TEXT } from "@/lib/display";
 import type { Coverage, Evidence, Label, PathwayStatusValue } from "@/lib/scoring/types";
 
 export const DISCLAIMER = "Informational only. Not medical advice. Always confirm with the restaurant.";
@@ -84,8 +84,8 @@ export function PageShell({ children, wide = false }: { children: ReactNode; wid
   return <main className={`mx-auto w-full px-4 py-8 ${wide ? "max-w-6xl" : "max-w-3xl"}`}>{children}</main>;
 }
 
-// Score + caution label. A no-evidence score is a cuisine estimate, so it is gray and always carries the
-// "Unverified" badge, never the label alone (§6.5 UI rule).
+// Score + caution label. A no-evidence score is only a cuisine estimate, so it shows "Not yet rated" with a
+// gray "est." number instead of a caution label (Rohan, 2026-12-12; replaces the §6.5 label + badge rule).
 export function ScoreBadge({ score, label, coverage, size = "sm" }: { score: number | null; label: Label | null; coverage: Coverage; size?: "sm" | "lg" }) {
   if (score === null || !label) return <span className="text-xs text-zinc-500">Not scored yet</span>;
   const unverified = coverage === "no_evidence";
@@ -97,11 +97,18 @@ export function ScoreBadge({ score, label, coverage, size = "sm" }: { score: num
         className={`inline-flex shrink-0 items-center justify-center font-semibold ${box} ${unverified ? "border-2 border-dashed" : "text-white"}`}
         style={unverified ? { borderColor: color, color } : { background: color }}
       >
-        {score}
+        {unverified ? (
+          <span className="flex flex-col items-center leading-none">
+            <span className={size === "lg" ? "text-sm font-normal" : "text-[9px] font-normal"}>est.</span>
+            {score}
+          </span>
+        ) : (
+          score
+        )}
       </span>
       <span className="flex flex-col gap-0.5">
         <span className={`font-medium ${size === "lg" ? "text-2xl" : "text-sm"}`} style={{ color: unverified ? "#52525b" : color }}>
-          {label}
+          {unverified ? UNRATED_LABEL : label}
         </span>
         {unverified && <span className="w-fit rounded bg-zinc-100 px-1.5 py-0.5 text-xs text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">{UNVERIFIED_TEXT}</span>}
       </span>

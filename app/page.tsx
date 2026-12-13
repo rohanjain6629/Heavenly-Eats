@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Disclaimer, PageShell } from "@/components/ui";
 import { getDb } from "@/lib/db";
 import { regionCounts } from "@/lib/data/queries";
-import { LABEL_COLOR } from "@/lib/display";
+import { LABEL_COLOR, UNRATED_LABEL, UNVERIFIED_COLOR } from "@/lib/display";
 import { LABEL_BANDS } from "@/lib/scoring/constants";
 import { REGIONS } from "@/lib/regions";
 
@@ -54,6 +54,12 @@ export default async function Home() {
                       {b.label} {r.counts.labels[b.label]}
                     </span>
                   ))}
+                  {r.counts.coverage.no_evidence > 0 && (
+                    <span className="inline-flex items-center gap-1.5">
+                      <span aria-hidden className="h-2 w-2 rounded-full" style={{ background: UNVERIFIED_COLOR }} />
+                      {UNRATED_LABEL} {r.counts.coverage.no_evidence}
+                    </span>
+                  )}
                 </span>
               </Link>
             ) : (

@@ -47,7 +47,7 @@ export default function Methodology() {
         <p>
           Every place starts from an estimate for its type of food: 55 for Mexican; 40 for Italian, American, burgers, pizza, chicken, Korean,
           Chinese, hot pot, fish and chips, fried food and fast food; {DEFAULT_CUISINE_PRIOR} for everything else. A place we know nothing about
-          keeps this number, shown in gray as an unverified estimate.
+          keeps this number, shown in gray as keeps this number, shown in gray as an unverified estimate.quot;Not yet ratedkeeps this number, shown in gray as an unverified estimate.quot; with an estimated score.
         </p>
 
         <h2 className="pt-4 text-xl font-semibold tracking-tight">2. Points for verified facts</h2>

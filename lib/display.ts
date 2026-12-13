@@ -12,7 +12,9 @@ export const COVERAGE_TEXT: Record<Coverage, string> = {
 
 export const LABEL_COLOR = Object.fromEntries(LABEL_BANDS.map((b) => [b.label, b.color])) as Record<Label, string>;
 export const UNVERIFIED_COLOR = "#8A8F8A";
-export const UNVERIFIED_TEXT = "Unverified: cuisine estimate only";
+// No-evidence places show "Not yet rated" instead of a caution label (Rohan, 2026-12-12).
+export const UNRATED_LABEL = "Not yet rated";
+export const UNVERIFIED_TEXT = "Cuisine estimate only";
 
 export const TAG_TEXT: Record<ScoreTag, string> = {
   no_evidence: UNVERIFIED_TEXT,
